@@ -494,19 +494,42 @@ function parseCSV(text){
 
 /* ---------------------------------- constants --------------------------------- */
 var KEY='mbc.v1';
+/* 練習メニューの世代。上げると保存済み端末の旧メニューが新しいラインナップに置き換わる */
+var MENUS_REV=2;
+/* プロ選手・専門スキルコーチ・バスケスクールの実在動画（2026-11-30時点で公開中） */
 var DEF_MENUS=[
-  {id:'m1', type:'video', vid:'dJLy7YNt8g0', title:'我が家のドリブル練習', dur:205, coins:8, tag:'ドリブル'},
-  {id:'m2', type:'video', vid:'hW_7pFPSG1o', title:'ドリブル・ハンドリング習得法', dur:557, coins:10, tag:'ハンドリング'},
-  {id:'m3', type:'video', vid:'IdnIgut-8fU', title:'ドリブル・ハンドリング基礎（いっちゃんバスケ）', dur:87, coins:3, tag:'ハンドリング'},
-  {id:'m4', type:'video', vid:'D8doNh9vPxU', title:'ドリブルスキルUP 毎日小学生バスケ', dur:401, coins:10, tag:'ドリブル'},
-  {id:'m5', type:'video', vid:'uItQmEnMiO4', title:'5分ドリブル練習がんばろう！', dur:295, coins:7, tag:'ドリブル'},
-  {id:'m6', type:'video', vid:'xd4EwsiwMG8', title:'初心者 自主練ドリブルメニュー2', dur:226, coins:6, tag:'ハンドリング'},
-  {id:'m7', type:'video', vid:'5lm6KaTGv4Y', title:'家でカゴドリしてみた（小学1年）', dur:117, coins:4, tag:'ドリブル'},
-  {id:'m8', type:'timer', vid:'', title:'室内ハンドリング（8の字・レッグスルー）', dur:180, coins:4, tag:'室内'},
-  {id:'m9', type:'timer', vid:'', title:'体幹トレ（プランク・スクワット）', dur:300, coins:5, tag:'体幹'},
-  {id:'m10', type:'timer', vid:'', title:'ストレッチ＆クールダウン', dur:300, coins:3, tag:'ストレッチ'},
-  {id:'m11', type:'timer', vid:'', title:'壁パス＆キャッチ（100回チャレンジ）', dur:180, coins:3, tag:'パス'}
+  {id:'m1', type:'video', vid:'RTX5E-tTLL8', title:'自宅でできるハンドリング基礎（もりもり部屋コーチ）', dur:305, coins:8, tag:'ハンドリング'},
+  {id:'m2', type:'video', vid:'6iPDRSNsG6A', title:'毎日5分！ハンドリング＆体幹ドリル（mituakiTV）', dur:300, coins:8, tag:'体幹・ハンドリング'},
+  {id:'m3', type:'video', vid:'Z8wjaMuMLD8', title:'差がつくミニバス・ドリブル基礎7選（mituakiTV）', dur:360, coins:9, tag:'ドリブル'},
+  {id:'m4', type:'video', vid:'--QC1vgKeko', title:'元プロ直伝！バックチェンジ徹底解説（大ちゃん）', dur:300, coins:7, tag:'ドリブル'},
+  {id:'m5', type:'video', vid:'jiCM4J6eZkQ', title:'強い足腰を作る！最強フットワーク5選（B the B）', dur:296, coins:7, tag:'フットワーク'},
+  {id:'m6', type:'video', vid:'hW_7pFPSG1o', title:'スーパーマーシー直伝 ドリブル＆ハンドリング（FirstStep）', dur:557, coins:10, tag:'上級・小5向け'},
+  {id:'m7', type:'video', vid:'dWxnYF6AYmY', title:'プロ選手と学ぶ！本気の自主練ドリル（考えるバスケ）', dur:480, coins:10, tag:'上級・プロ直伝'},
+  {id:'m8', type:'video', vid:'DwQpa0dm4-M', title:'小学生のうちにやるべきドリブル32選（mituakiTV）', dur:600, coins:10, tag:'総まとめ'},
+  {id:'m9', type:'timer', vid:'', title:'室内ハンドリング（8の字・レッグスルー）', dur:180, coins:4, tag:'室内'},
+  {id:'m10', type:'timer', vid:'', title:'体幹トレ（プランク・スクワット）', dur:300, coins:5, tag:'体幹'},
+  {id:'m11', type:'timer', vid:'', title:'ストレッチ＆クールダウン', dur:300, coins:3, tag:'ストレッチ'},
+  {id:'m12', type:'timer', vid:'', title:'壁パス＆キャッチ（100回チャレンジ）', dur:180, coins:3, tag:'パス'}
 ];
+/* 旧ラインナップの初期メニューID・動画ID（移行時に取り除く） */
+var OLD_MENU_IDS=['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11'];
+var OLD_MENU_VIDS=['dJLy7YNt8g0','IdnIgut-8fU','D8doNh9vPxU','uItQmEnMiO4','xd4EwsiwMG8','5lm6KaTGv4Y','DYhnpbqIFZk'];
+function migrateMenus(st){
+  if(st.menusRev===MENUS_REV) return false;
+  var old=Array.isArray(st.menus)? st.menus : [];
+  /* 旧初期メニュー（旧ID・旧動画ID）は落とし、親が自分で追加したメニューは残す */
+  var kept=old.filter(function(m){
+    if(!m || typeof m!=='object') return false;
+    return !(OLD_MENU_IDS.indexOf(m.id)>=0 || (m.vid && OLD_MENU_VIDS.indexOf(m.vid)>=0));
+  });
+  var next=DEF_MENUS.map(function(d){
+    return {id:d.id,type:d.type,vid:d.vid,title:d.title,dur:d.dur,coins:d.coins,tag:d.tag};
+  });
+  kept.forEach(function(m){ if(!next.some(function(x){return x.id===m.id;})) next.push(m); });
+  st.menus=next;
+  st.menusRev=MENUS_REV;
+  return true;
+}
 var DEF_REWARDS=(function(){
   var a=[]; function R(cat,maker,name,price){ a.push({cat:cat,maker:maker,name:name,price:price}); }
   R('お小遣い','現金','100円玉',100);
@@ -564,7 +587,7 @@ function newId(prefix){
 }
 
 function defaults(){
-  var st={ v:1, profiles:[], activeId:null, pdata:{}, menus:DEF_MENUS.slice(), rewards:[], settings:{ pin:'1234', fails:0, lockUntil:0 }, createdAt:nowIso() };
+  var st={ v:1, menusRev:MENUS_REV, profiles:[], activeId:null, pdata:{}, menus:DEF_MENUS.slice(), rewards:[], settings:{ pin:'1234', fails:0, lockUntil:0 }, createdAt:nowIso() };
   st.rewards=DEF_REWARDS.map(function(r,i){ var o={id:'rw'+(i+1),cat:r.cat,maker:r.maker,name:r.name,price:r.price}; return o; });
   st.menus=DEF_MENUS.map(function(m){ return {id:m.id,type:m.type,vid:m.vid,title:m.title,dur:m.dur,coins:m.coins,tag:m.tag}; });
   return st;
@@ -579,14 +602,8 @@ function load(){
     if(!st.pdata) st.pdata={};
     if(!Array.isArray(st.menus)) st.menus=[];
     if(!Array.isArray(st.rewards)) st.rewards=[];
-    /* 旧版の19秒動画（DYhnpbqIFZk）を保存済みの端末も、新しいハンドリング動画に置き換える */
-    st.menus.forEach(function(m){
-      if(m && m.vid==='DYhnpbqIFZk'){
-        m.vid='IdnIgut-8fU';
-        m.title='ドリブル・ハンドリング基礎（いっちゃんバスケ）';
-        m.dur=87; m.coins=3; m.tag='ハンドリング';
-      }
-    });
+    /* 旧ラインナップ（個人日記系の動画）を保存済みの端末も、プロ・専門コーチの動画へ自動更新する */
+    if(migrateMenus(st)){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
     st.profiles.forEach(function(p){ if(!st.pdata[p.id]) st.pdata[p.id]={coins:0,requests:[],swaps:[]}; });
     return st;
   }catch(e){ return null; }
@@ -1231,12 +1248,12 @@ function openMenu(menuId){
 
   openSheet(
     '<div class="sheetHead"><div><h3>'+esc(m.title)+'</h3>'+
-      '<div class="muted small">'+mmss(m.dur)+' ・ '+m.coins+'コイン ・ '+esc(m.tag||'')+'</div></div>'+
+      '<div class="muted small" id="sheetMeta">'+mmss(m.dur)+' ・ '+m.coins+'コイン ・ '+esc(m.tag||'')+'</div></div>'+
       '<button class="x" data-act="sheet-close">✕</button></div>'+
     playerArea+
     '<div class="timerCard">'+
       '<div class="tl">練習した時間</div>'+
-      '<div class="big"><span id="tElapsed">0:00</span> <small>/ '+mmss(m.dur)+'</small></div>'+
+      '<div class="big"><span id="tElapsed">0:00</span> <small id="tTotal">/ '+mmss(m.dur)+'</small></div>'+
       '<div class="bar" style="margin-top:8px"><div class="fill" id="tFill" style="width:0%"></div></div>'+
       '<div class="msg" id="tMsg">'+(m.type==='video'? 'タイマーを開始するか動画を再生してね。':'タイマーを開始してね。')+'</div>'+
     '</div>'+
@@ -1246,7 +1263,7 @@ function openMenu(menuId){
         '<div style="height:8px"></div><button class="btn ghost hide" data-act="timer-pause">いったん停止</button>')+
     '<div style="height:10px"></div>'+
     '<button class="btn primary" data-act="practice-submit" id="btnSubmit" disabled>やった！承認申請</button>'+
-    '<div class="hint" style="margin-top:8px;text-align:center">動画の長さ（'+mmss(m.dur)+'）以上になると押せるよ。</div>'
+    '<div class="hint" id="lockHint" style="margin-top:8px;text-align:center">動画の長さ（'+mmss(m.dur)+'）以上になると押せるよ。</div>'
   );
   updateTimerUI();
 }
@@ -1299,8 +1316,18 @@ function startYoutube(){
       width:'100%', height:'100%', videoId:st.menu.vid,
       playerVars:{ rel:0, modestbranding:1, playsinline:1, controls:1 },
       events:{
-        onReady:function(ev){ try{ ev.target.playVideo(); }catch(e){} st.mode='yt'; st.lastT=0; st.ytElapsed=st.elapsed; st.ytSince=Date.now(); },
-        onStateChange:function(ev){ if(ev.data===1){ st.mode='yt'; st.lastClock=Date.now(); } },
+        onReady:function(ev){
+          try{ ev.target.playVideo(); }catch(e){}
+          st.mode='yt'; st.lastT=0; st.ytElapsed=st.elapsed; st.ytSince=Date.now();
+          try{ applyRealDuration(ev.target.getDuration(), st); }catch(e){}
+        },
+        onStateChange:function(ev){
+          if(ev.data===1){
+            st.mode='yt'; st.lastClock=Date.now();
+            /* 本編再生に入ってから実時間を再確認（メタデータが後から揃う場合がある） */
+            try{ applyRealDuration(ev.target.getDuration(), st); }catch(e){}
+          }
+        },
         onError:function(){ ytError('この動画は埋め込み再生できません。タイマーで記録してね。'); }
       }
     });
@@ -1308,6 +1335,32 @@ function startYoutube(){
   }).catch(function(){
     ytError('YouTubeを読み込めませんでした（オフライン？）。タイマーで記録できるよ。');
   });
+}
+/* YouTubeの実再生時間でメニューの長さ（表示時間・ロック必要秒数）を補正する。
+   広告の再生中は getDuration() が広告の短い長さを返すことがあるため、
+   極端に短い値では補正しない（本編メニューはどれも数分以上）。 */
+function applyRealDuration(sec, sess){
+  var s=sess||session;
+  if(!s || s!==session) return false;
+  var d=Math.round(Number(sec));
+  if(!isFinite(d) || d<1) return false;
+  var prev=Number(s.dur)||0;
+  if(d===prev) return false;
+  if(d<30) return false;
+  if(d<60 && prev>=120) return false;
+  s.dur=d;
+  if(s.menu){
+    s.menu.dur=d;
+    var live=state.menus.filter(function(x){ return x.id===s.menu.id; })[0];
+    if(live) live.dur=d;
+  }
+  save();
+  var meta=$('#sheetMeta');
+  if(meta && s.menu) meta.textContent=mmss(d)+' ・ '+s.menu.coins+'コイン ・ '+(s.menu.tag||'');
+  var total=$('#tTotal'); if(total) total.textContent='/ '+mmss(d);
+  var hint=$('#lockHint'); if(hint) hint.textContent='動画の長さ（'+mmss(d)+'）以上になると押せるよ。';
+  updateTimerUI();
+  return true;
 }
 function ytError(text){
   ytFail=true;
@@ -1323,6 +1376,7 @@ function tickSession(){
     try{
       var stt=s.player.getPlayerState();
       if(stt===1){
+        try{ applyRealDuration(s.player.getDuration(), s); }catch(e){}
         var t=s.player.getCurrentTime();
         if(typeof s.lastT!=='number') s.lastT=t;
         var d=t-s.lastT;
@@ -1881,6 +1935,8 @@ if(/[#?&]test/.test(location.hash+location.search)) window.MBC={
   buildCSV:buildCSV,
   parseCSV:parseCSV,
   session:function(){ return session; },
+  setDuration:function(sec){ return applyRealDuration(sec); },
+  migrateMenus:migrateMenus,
   advance:function(sec){
     if(!session) throw new Error('no session');
     session.elapsed=Math.min(session.dur, session.elapsed+Number(sec||0));
