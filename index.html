@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff6a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ミニバスコイン">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; script-src 'unsafe-inline' https://www.youtube.com https://www.youtube-nocookie.com; img-src data: https://i.ytimg.com https://www.youtube.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'none'; font-src https://fonts.gstatic.com; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ミニバスコイン｜練習したらコインがたまる</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  :root{
+    --bg:#fff8f1;
+    --card:#ffffff;
+    --ink:#232733;
+    --muted:#7b8494;
+    --line:#f0e2d3;
+    --line2:#e6d3c0;
+    --org:#ff6a1a;
+    --org2:#ff8f3c;
+    --navy:#1f3a93;
+    --ok:#0f9d58;
+    --okbg:#e7f7ee;
+    --warn:#b26a00;
+    --warnbg:#fff3dc;
+    --graybg:#f2f3f6;
+    --shadow:0 2px 10px rgba(130,80,40,.06);
+    --font-pop:"M PLUS Rounded 1c","Zen Maru Gothic","Hiragino Maru Gothic ProN","Rounded Mplus 1c","BIZ UDPGothic",sans-serif;
+  }
+  body{
+    font-family:var(--font-pop);
+    background:
+      radial-gradient(520px 260px at 88% -40px, #ffe3c9 0%, rgba(255,248,241,0) 68%),
+      radial-gradient(420px 220px at 0% 8%, #ffeede 0%, rgba(255,248,241,0) 62%),
+      var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding-bottom:calc(86px + env(safe-area-inset-bottom));
+  }
+  .hide{display:none !important}
+  h1,h2,h3{margin:0}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px}
+  header{
+    position:sticky;top:0;z-index:30;
+    background:rgba(255,248,241,.9);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    padding:calc(8px + env(safe-area-inset-top)) 0 8px;
+  }
+  .top{display:flex;align-items:center;gap:8px}
+  .brand{display:flex;align-items:center;gap:6px;min-width:0}
+  .brand .logo{font-size:20px;line-height:1}
+  .brand h1{font-size:16px;font-weight:800;letter-spacing:.01em;white-space:nowrap}
+  .whoBtn{
+    margin-left:auto;display:flex;align-items:center;gap:8px;
+    background:#fff;border:1.5px solid var(--line2);border-radius:999px;
+    padding:6px 10px;font:inherit;color:inherit;box-shadow:var(--shadow);
+    max-width:62vw;
+  }
+  .whoBtn .who{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .whoBtn .bal{font-size:13px;font-weight:800;color:var(--org);white-space:nowrap}
+  .hint{font-size:10.5px;color:var(--muted);margin-top:5px}
+
+  main{padding-top:12px}
+  .view{display:block}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+  }
+  .sec-title{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;margin:2px 2px 8px}
+  .sec-title .em{font-size:15px}
+  .sec-title .sub{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted)}
+  .muted{color:var(--muted)}
+  .small{font-size:11.5px}
+  .tiny{font-size:10.5px}
+
+  /* daily bar */
+  .dayCard{background:linear-gradient(150deg,#fff,#fff6ec);border:1px solid var(--line2)}
+  .dayRow{display:flex;align-items:flex-end;gap:8px}
+  .dayNum{font-size:26px;font-weight:900;letter-spacing:-.02em;line-height:1}
+  .dayNum small{font-size:13px;font-weight:700;color:var(--muted)}
+  .dayRight{margin-left:auto;text-align:right;font-size:11px;color:var(--muted);line-height:1.35}
+  .bar{height:12px;border-radius:999px;background:#f4e7d9;overflow:hidden;margin-top:10px;position:relative}
+  .bar .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffb066,#ff5f1f);border-radius:999px;transition:width .25s}
+  .bar .res{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(45deg,#ffd9b8,#ffd9b8 6px,#ffe8d4 6px,#ffe8d4 12px);border-radius:999px;transition:width .25s}
+  .pill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--graybg);color:#5b6372;white-space:nowrap}
+  .pill.ok{background:var(--okbg);color:var(--ok)}
+  .pill.warn{background:var(--warnbg);color:var(--warn)}
+  .pill.navy{background:#e9eefc;color:var(--navy)}
+
+  /* menu */
+  .menu{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .menu:last-child{border-bottom:0;padding-bottom:2px}
+  .menu:first-child{padding-top:2px}
+  .menu .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:#fff2e6;border:1px solid #ffe0c6;flex:0 0 auto}
+  .menu .main{flex:1 1 auto;min-width:0}
+  .menu .t{font-size:13px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .menu .m{font-size:10.5px;color:var(--muted);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .menu .coin{color:var(--org);font-weight:800}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border:0;border-radius:14px;padding:13px 16px;font:inherit;font-size:14px;font-weight:800;
+    background:#f1ece6;color:#4a4f5b;width:100%;cursor:pointer;
+  }
+  .btn.primary{background:linear-gradient(135deg,var(--org2),var(--org));color:#fff;box-shadow:0 6px 14px rgba(255,106,26,.28)}
+  .btn.navy{background:linear-gradient(135deg,#3b56b8,var(--navy));color:#fff;box-shadow:0 6px 14px rgba(31,58,147,.22)}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line2);color:#4a4f5b}
+  .btn.sm{padding:8px 11px;font-size:12px;border-radius:11px;width:auto;min-width:64px}
+  .btn.tinyBtn{padding:6px 9px;font-size:11px;border-radius:9px;width:auto}
+  .btn:disabled{opacity:.45;box-shadow:none}
+  .btn.danger{background:#fdecec;color:#c62828}
+
+  label.f{display:block;margin:9px 0 0;font-size:11.5px;font-weight:700;color:#5b6372}
+  input,select,textarea{
+    width:100%;margin-top:4px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line2);
+    background:#fff;font:inherit;font-size:16px;color:var(--ink);appearance:none;
+  }
+  input:focus,select,textarea:focus{outline:none;border-color:#ffb27a}
+  select{background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%237b8494'/></svg>") no-repeat right 14px center;padding-right:34px}
+  textarea{font-size:14px;line-height:1.5;min-height:96px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .rowBtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+  .listItem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .listItem:last-child{border-bottom:0}
+  .listItem .li-main{flex:1 1 auto;min-width:0}
+  .listItem .li-t{font-size:12.5px;font-weight:700;line-height:1.3}
+  .listItem .li-s{font-size:10.5px;color:var(--muted);margin-top:1px}
+  .empty{font-size:12px;color:var(--muted);padding:6px 0}
+
+  /* stepper */
+  .stat{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .stat:last-of-type{border-bottom:0}
+  .stat .sl{flex:1 1 auto;font-size:12.5px;font-weight:700}
+  .stat .sl small{display:block;font-weight:600;font-size:10px;color:var(--muted)}
+  .stepper{display:flex;align-items:center;gap:0;border:1.5px solid var(--line2);border-radius:11px;overflow:hidden;background:#fff}
+  .stepper button{width:34px;height:34px;border:0;background:#fff6ee;font-size:17px;font-weight:800;color:var(--org);cursor:pointer}
+  .stepper .v{width:38px;text-align:center;font-size:15px;font-weight:800}
+  .calc{background:#fff8f1;border:1px dashed var(--line2);border-radius:12px;padding:10px 11px;margin-top:10px;font-size:12px}
+  .calc .cr{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+  .calc .cr.total{border-top:1px dashed var(--line2);margin-top:5px;padding-top:6px;font-size:14px;font-weight:900}
+  .calc .cr.total .cv{color:var(--org)}
+
+  /* rewards */
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1.5px solid var(--line2);background:#fff;color:#5b6372;border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .reward{display:flex;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line);align-items:center}
+  .reward:last-child{border-bottom:0}
+  .reward .thumb{width:44px;height:44px;border-radius:12px;background:#fff2e6;border:1px solid #ffe0c6;display:grid;place-items:center;font-size:20px;flex:0 0 auto}
+  .reward .rm{flex:1 1 auto;min-width:0}
+  .reward .maker{font-size:10px;font-weight:700;color:var(--navy);letter-spacing:.02em}
+  .reward .name{font-size:12.5px;font-weight:700;line-height:1.3}
+  .reward .price{font-size:13px;font-weight:900;color:var(--ink);margin-top:1px}
+  .reward .left{font-size:10.5px;font-weight:700;color:var(--muted)}
+  .reward .left.can{color:var(--ok)}
+  .balance{display:flex;align-items:center;gap:10px}
+  .balance .big{font-size:30px;font-weight:900;letter-spacing:-.03em;color:var(--org);line-height:1}
+  .balance .big small{font-size:13px;color:var(--muted);margin-left:3px;font-weight:700}
+
+  /* nav */
+  nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:rgba(255,255,255,.96);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+    max-width:560px;margin:0 auto;
+  }
+  nav button{
+    border:0;background:transparent;font:inherit;color:#8a93a3;
+    display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;
+    font-size:10px;font-weight:700;cursor:pointer;position:relative;
+  }
+  nav button .ni{font-size:19px;line-height:1}
+  nav button.on{color:var(--org)}
+  nav button.on::before{content:"";position:absolute;top:-6px;width:26px;height:3px;border-radius:0 0 4px 4px;background:var(--org)}
+  nav .dotBadge{position:absolute;top:3px;right:calc(50% - 20px);min-width:15px;height:15px;border-radius:999px;background:#e8384f;color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;padding:0 3px}
+
+  /* sheet */
+  #sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+  #sheet .bg{position:absolute;inset:0;background:rgba(20,16,12,.45);animation:fade .18s ease}
+  #sheet .panel{
+    position:relative;width:100%;max-width:560px;max-height:92vh;overflow:auto;
+    background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));
+    box-shadow:0 -10px 30px rgba(0,0,0,.18);animation:up .22s ease;
+  }
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  .sheetHead{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px}
+  .sheetHead h3{font-size:16px;font-weight:900;line-height:1.3}
+  .sheetHead .x{margin-left:auto;border:0;background:#f2f3f6;border-radius:999px;width:30px;height:30px;font-size:14px;font-weight:800;color:#6b7280;cursor:pointer;flex:0 0 auto}
+
+  .playerBox{background:#111;border-radius:16px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;position:relative}
+  .playerBox iframe,.playerBox #ytTarget{width:100%;height:100%;border:0;display:block}
+  .playerBox .ph{color:#fff;text-align:center;padding:10px}
+  .playerBox .ph .pt{font-size:12px;opacity:.85;margin-bottom:8px}
+  .playerBox .playBtn{border:0;background:linear-gradient(135deg,#ff8f3c,#ff5f1f);color:#fff;font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:10px 16px;cursor:pointer}
+  .timerCard{margin-top:12px;background:#fff8f1;border:1px solid var(--line2);border-radius:16px;padding:12px}
+  .timerCard .tl{font-size:10.5px;font-weight:700;color:var(--muted)}
+  .timerCard .big{font-size:28px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+  .timerCard .big small{font-size:13px;color:var(--muted);font-weight:700}
+  .timerCard .msg{font-size:11px;margin-top:4px;color:var(--muted)}
+  .timerCard .msg.ok{color:var(--ok);font-weight:800}
+
+  #toast{
+    position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    background:rgba(28,24,20,.94);color:#fff;font-size:12.5px;font-weight:700;
+    padding:10px 16px;border-radius:999px;z-index:80;max-width:86vw;text-align:center;
+    box-shadow:0 8px 20px rgba(0,0,0,.24);
+  }
+
+  /* pin */
+  .pinWrap{text-align:center;padding:18px 0 6px}
+  .pinDots{display:flex;justify-content:center;gap:9px;margin:14px 0 18px;min-height:14px}
+  .pinDots i{width:12px;height:12px;border-radius:50%;background:#e8dcd0;display:block}
+  .pinDots i.on{background:var(--org)}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:300px;margin:0 auto}
+  .keypad button{
+    border:1.5px solid var(--line2);background:#fff;border-radius:15px;font:inherit;font-size:20px;font-weight:800;
+    padding:13px 0;cursor:pointer;color:var(--ink);
+  }
+  .keypad button:active{background:#fff3e8}
+  .lockMsg{color:#c62828;font-size:12px;font-weight:800;min-height:18px;margin-top:6px}
+
+  .adminSec{margin-bottom:10px}
+  details.sec{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0;margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
+  details.sec > summary{
+    list-style:none;cursor:pointer;padding:13px 14px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:7px;
+  }
+  details.sec > summary::-webkit-details-marker{display:none}
+  details.sec > summary::after{content:"▾";margin-left:auto;color:var(--muted);font-size:12px;transition:transform .15s}
+  details.sec[open] > summary::after{transform:rotate(180deg)}
+  details.sec .secBody{padding:0 14px 14px;border-top:1px dashed var(--line);padding-top:12px}
+
+  .editRow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .editRow:last-child{border-bottom:0}
+  .editRow .er-main{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:700;line-height:1.3}
+  .editRow .er-main small{display:block;font-weight:600;color:var(--muted);font-size:10px}
+  .editRow input.num{width:76px;padding:7px 8px;font-size:14px;text-align:right;margin:0}
+  .editRow input.txt{width:100%;padding:7px 8px;font-size:14px;margin:0}
+  .editBlock{padding:9px 0;border-bottom:1px dashed var(--line)}
+  .editBlock:last-child{border-bottom:0}
+  .editBlock input.txt{width:100%;padding:7px 8px;font-size:13px;margin:0}
+  .editBlock input.num{padding:7px 8px;font-size:13px;margin:0;text-align:right}
+  .editBlock .eb2{display:flex;gap:6px;align-items:flex-end}
+  .editBlock .eb2 > *{min-width:0}
+
+  .refundOut{width:100%;font-size:12px;font-family:ui-monospace,Menlo,monospace;min-height:70px;background:#f7f8fa}
+  pre.csvView{background:#f7f8fa;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:11px;overflow:auto;max-height:180px;margin:8px 0;white-space:pre-wrap;word-break:break-all}
+
+  .statGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .statBox{background:#fff8f1;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+  .statBox .n{font-size:16px;font-weight:900;line-height:1.2}
+  .statBox .l{font-size:9.5px;color:var(--muted);font-weight:700}
+
+  .setupHero{text-align:center;padding:26px 0 10px}
+  .setupHero .b{font-size:52px;line-height:1}
+  .setupHero h2{font-size:20px;font-weight:900;margin-top:8px}
+  .setupHero p{font-size:12px;color:var(--muted);margin:6px 0 0}
+  .sheepHint{background:#eef2ff;border:1px solid #dbe2ff;color:#31418f;border-radius:12px;padding:9px 11px;font-size:11px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div id="setup" class="wrap hide">
+  <div class="setupHero">
+    <div class="b">🏀</div>
+    <h2>ミニバスコイン</h2>
+    <p>練習したらコインがたまる。<br>1コイン＝1円で、ご褒美と交換できるよ。</p>
+  </div>
+  <div class="card">
+    <div class="sec-title"><span class="em">👦</span>つかう人をとうろく<span class="sub">あとから変えられるよ</span></div>
+    <form id="fSetup">
+      <div class="row2">
+        <label class="f">なまえ（1人目）<input id="suName1" placeholder="例：ひなた" maxlength="12" autocomplete="off"></label>
+        <label class="f">学年<select id="suGrade1"><option>小1</option><option>小2</option><option>小3</option><option>小4</option><option selected>小5</option><option>小6</option><option>中1</option><option>中2</option><option>中3</option></select></label>
+      </div>
+      <div class="row2">
+        <label class="f">なまえ（2人目）<input id="suName2" placeholder="例：そら" maxlength="12" autocomplete="off"></label>
+        <label class="f">学年<select id="suGrade2"><option>小1</option><option selected>小2</option><option>小3</option><option>小4</option><option>小5</option><option>小6</option><option>中1</option><option>中2</option><option>中3</option></select></label>
+      </div>
+      <div class="hint" style="margin-top:10px">データはこの端末の中だけに保存されます（外部送信なし）。</div>
+      <div style="height:12px"></div>
+      <button class="btn primary" type="submit">はじめる</button>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <div class="brand"><span class="logo">🏀</span><h1>ミニバスコイン</h1></div>
+        <button class="whoBtn" data-act="open-profiles">
+          <span class="who" id="hdrWho">—</span>
+          <span class="bal" id="hdrBal">🪙 0</span>
+          <span style="font-size:10px;color:#9aa3b2">▾</span>
+        </button>
+      </div>
+      <div class="hint" id="hdrHint">1コイン＝1円 ・ データはこの端末だけに保存</div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="view-practice" class="view"></section>
+    <section id="view-game" class="view hide"></section>
+    <section id="view-reward" class="view hide"></section>
+    <section id="view-parent" class="view hide"></section>
+  </main>
+  <nav id="nav">
+    <button data-act="tab" data-tab="practice" class="on"><span class="ni">🏀</span><span>練習</span></button>
+    <button data-act="tab" data-tab="game"><span class="ni">🔥</span><span>試合</span></button>
+    <button data-act="tab" data-tab="reward"><span class="ni">🎁</span><span>ご褒美</span></button>
+    <button data-act="tab" data-tab="parent"><span class="ni">🔒</span><span>親</span></button>
+  </nav>
+</div>
+
+<div id="sheet" class="hide"><div class="bg" data-act="sheet-close"></div><div class="panel" id="sheetBody"></div></div>
+<div id="toast" class="hide"></div>
+<input type="file" id="filePick" class="hide" accept=".csv,.txt,text/csv,text/plain">
+
+<script>
+(function(){
+'use strict';
+
+/* ============================ LOGIC:START ============================ */
+var DAILY_PRACTICE_CAP = 100;
+
+function pad2(n){ return (n<10?'0':'')+n; }
+
+/* フィールドゴール本数 → コイン（1本50 / 2本150 / 3本300 / 4本目以降+100） */
+function fgCoins(n){
+  n = Math.max(0, Math.floor(Number(n)||0));
+  if(n===0) return 0;
+  if(n===1) return 50;
+  if(n===2) return 150;
+  if(n===3) return 300;
+  return 300 + (n-3)*100;
+}
+
+/* フリースロー: 1回のファウルで2本とも成功した回数 → ×100 */
+/* バスカン(アンドワン)1スロー成功 → ×50 */
+function gameTotal(fg, ft2, andOne){
+  var f=fgCoins(fg);
+  var t=Math.max(0,Math.floor(Number(ft2)||0))*100;
+  var a=Math.max(0,Math.floor(Number(andOne)||0))*50;
+  return { fg:f, ft:t, andOne:a, total:f+t+a };
+}
+
+/* 練習・自主練の当日状況 */
+function dayInfo(requests, date){
+  var earned=0, reserved=0, pending=0, approved=0;
+  for(var i=0;i<requests.length;i++){
+    var r=requests[i];
+    if(r.date!==date) continue;
+    if(r.kind!=='practice' && r.kind!=='free') continue;
+    if(r.status==='approved'){ earned += Number(r.coins)||0; approved++; }
+    else if(r.status==='pending'){ reserved += Number(r.coins)||0; pending++; }
+  }
+  return { earned:earned, reserved:reserved, pending:pending, approved:approved,
+           remaining: Math.max(0, DAILY_PRACTICE_CAP - earned - reserved) };
+}
+
+function canAddPractice(requests, date, coins){
+  var d=dayInfo(requests,date);
+  var c=Math.max(0,Math.floor(Number(coins)||0));
+  return { ok: (d.earned + d.reserved + c) <= DAILY_PRACTICE_CAP,
+           remaining: d.remaining, over: Math.max(0, d.earned + d.reserved + c - DAILY_PRACTICE_CAP) };
+}
+
+/* 返還コード(R-…)・交換完了コード(C-R-…)を抽出。重複は除く */
+function parseCodeIds(text){
+  var out={ refund:[], complete:[] }, seen={};
+  var re=/(C-R|R)-\d{8}-[A-Z0-9]{4,8}/g;
+  var m, s=String(text||'');
+  while((m=re.exec(s))!==null){
+    var raw=m[0];
+    if(seen[raw]) continue;
+    seen[raw]=1;
+    if(raw.indexOf('C-R-')===0) out.complete.push(raw.slice(2));
+    else out.refund.push(raw);
+  }
+  return out;
+}
+function parseRefundIds(text){ return parseCodeIds(text).refund; }
+
+/* 交換申請への指示コード適用（pdata を直接書き換える）
+   - R-<申請ID>   : 申請中 → 返還済み（コインを戻す）
+   - C-R-<申請ID> : 申請中 → 交換完了（コインは戻さない）
+   同じ申請IDへの二重適用はしない */
+function applyCodes(pdata, text, nowIso){
+  var res={ restored:[], completed:[], dup:[], blocked:[], unknown:[], ids:{refund:[],complete:[]} };
+  var parsed=parseCodeIds(text);
+  res.ids=parsed;
+  function find(id){
+    for(var pid in pdata){
+      if(!Object.prototype.hasOwnProperty.call(pdata,pid)) continue;
+      var arr=pdata[pid].swaps||[];
+      for(var i=0;i<arr.length;i++){ if(arr[i].id===id) return {pid:pid, sw:arr[i]}; }
+    }
+    return null;
+  }
+  parsed.refund.forEach(function(id){
+    var hit=find(id);
+    if(!hit){ res.unknown.push(id); return; }
+    var sw=hit.sw;
+    if(sw.refunded===true || sw.status==='refunded'){ res.dup.push({id:id, kind:'refund'}); return; }
+    if(sw.status==='done'){ res.blocked.push({id:id, kind:'refund-done'}); return; }
+    sw.status='refunded'; sw.refunded=true; sw.refundedAt=nowIso||new Date().toISOString();
+    pdata[hit.pid].coins = (Number(pdata[hit.pid].coins)||0) + (Number(sw.price)||0);
+    res.restored.push({ id:id, coins:Number(sw.price)||0, name:sw.name, profileId:hit.pid });
+  });
+  parsed.complete.forEach(function(id){
+    var hit=find(id);
+    if(!hit){ res.unknown.push('C-'+id); return; }
+    var sw=hit.sw;
+    if(sw.status==='done'){ res.dup.push({id:'C-'+id, kind:'complete'}); return; }
+    if(sw.refunded===true || sw.status==='refunded'){ res.blocked.push({id:'C-'+id, kind:'complete-refunded'}); return; }
+    sw.status='done'; sw.doneAt=nowIso||new Date().toISOString();
+    res.completed.push({ id:id, name:sw.name, price:Number(sw.price)||0, profileId:hit.pid });
+  });
+  return res;
+}
+function refundCore(pdata, text, nowIso){ return applyCodes(pdata, text, nowIso); }
+
+function isPin(p){ return /^\d{4,8}$/.test(String(p||'')); }
+
+function csvCell(v){
+  var s=(v===null||v===undefined)?'':String(v);
+  if(/[",\n\r]/.test(s)) s='"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+
+function buildCSV(st){
+  var rows=[];
+  rows.push(['種類','ID','プロフィールID','名前','日付','カテゴリ','内容','詳細','コイン','状態','メモ']);
+  (st.profiles||[]).forEach(function(p){
+    var pd=st.pdata[p.id]||{coins:0};
+    rows.push(['PROFILE',p.id,p.id,p.name,'',p.grade,'','',Number(pd.coins)||0,'','']);
+  });
+  (st.profiles||[]).forEach(function(p){
+    var pd=st.pdata[p.id]||{};
+    (pd.requests||[]).forEach(function(r){
+      var det='';
+      if(r.kind==='free') det=(r.minutes||'')+'分';
+      if(r.kind==='game' && r.detail) det='FG'+r.detail.fg+'/FT2本'+r.detail.ft+'/AND1 '+r.detail.andOne;
+      rows.push(['REQUEST',r.id,p.id,p.name,r.date||'',r.kind,r.title,det,Number(r.coins)||0,r.status||'',r.note||'']);
+    });
+    (pd.swaps||[]).forEach(function(s){
+      rows.push(['SWAP',s.id,p.id,p.name,s.date||'',s.cat,s.maker+' '+s.name,'',Number(s.price)||0,s.status||'',s.refunded?'返還済み':'']);
+    });
+  });
+  (st.menus||[]).forEach(function(m){
+    rows.push(['MENU',m.id,'','','',m.type,m.title,m.vid||'',Number(m.coins)||0,'',(Number(m.dur)||0)+'秒']);
+  });
+  (st.rewards||[]).forEach(function(r){
+    rows.push(['REWARD',r.id,'','','',r.cat,r.maker+' '+r.name,'',Number(r.price)||0,'','']);
+  });
+  return rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n')+'\r\n';
+}
+
+function parseCSV(text){
+  var s=String(text||'').replace(/^\uFEFF/,'');
+  var rows=[], row=[], cur='', q=false;
+  for(var i=0;i<s.length;i++){
+    var c=s[i];
+    if(q){
+      if(c==='"'){ if(s[i+1]==='"'){ cur+='"'; i++; } else { q=false; } }
+      else cur+=c;
+    } else {
+      if(c==='"') q=true;
+      else if(c===','){ row.push(cur); cur=''; }
+      else if(c==='\r'){ }
+      else if(c==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; }
+      else cur+=c;
+    }
+  }
+  if(cur!=='' || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+/* ============================= LOGIC:END ============================= */
+
+/* ---------------------------------- constants --------------------------------- */
+var KEY='mbc.v1';
+var DEF_MENUS=[
+  {id:'m1', type:'video', vid:'dJLy7YNt8g0', title:'我が家のドリブル練習', dur:205, coins:8, tag:'ドリブル'},
+  {id:'m2', type:'video', vid:'hW_7pFPSG1o', title:'ドリブル・ハンドリング習得法', dur:557, coins:10, tag:'ハンドリング'},
+  {id:'m3', type:'video', vid:'IdnIgut-8fU', title:'ドリブル・ハンドリング基礎（いっちゃんバスケ）', dur:87, coins:3, tag:'ハンドリング'},
+  {id:'m4', type:'video', vid:'D8doNh9vPxU', title:'ドリブルスキルUP 毎日小学生バスケ', dur:401, coins:10, tag:'ドリブル'},
+  {id:'m5', type:'video', vid:'uItQmEnMiO4', title:'5分ドリブル練習がんばろう！', dur:295, coins:7, tag:'ドリブル'},
+  {id:'m6', type:'video', vid:'xd4EwsiwMG8', title:'初心者 自主練ドリブルメニュー2', dur:226, coins:6, tag:'ハンドリング'},
+  {id:'m7', type:'video', vid:'5lm6KaTGv4Y', title:'家でカゴドリしてみた（小学1年）', dur:117, coins:4, tag:'ドリブル'},
+  {id:'m8', type:'timer', vid:'', title:'室内ハンドリング（8の字・レッグスルー）', dur:180, coins:4, tag:'室内'},
+  {id:'m9', type:'timer', vid:'', title:'体幹トレ（プランク・スクワット）', dur:300, coins:5, tag:'体幹'},
+  {id:'m10', type:'timer', vid:'', title:'ストレッチ＆クールダウン', dur:300, coins:3, tag:'ストレッチ'},
+  {id:'m11', type:'timer', vid:'', title:'壁パス＆キャッチ（100回チャレンジ）', dur:180, coins:3, tag:'パス'}
+];
+var DEF_REWARDS=(function(){
+  var a=[]; function R(cat,maker,name,price){ a.push({cat:cat,maker:maker,name:name,price:price}); }
+  R('お小遣い','現金','100円玉',100);
+  R('お小遣い','現金','500円玉',500);
+  R('お小遣い','現金','1,000円札',1000);
+  R('ボール','モルテン','JB5000 軽量（5号球）',4232);
+  R('ボール','モルテン','JB5000（5号球）',4800);
+  R('ボール','モルテン','BG5000（5号球）',5393);
+  R('ボール','ミカサ','CF5000（5号球）',5940);
+  R('ボール','スポルディング','TF-1000（5号球）',6380);
+  R('バッシュ','アシックス','ダンクショット MB10',4290);
+  R('バッシュ','アシックス','ゲルインプルーブ3 GS',5300);
+  R('バッシュ','アシックス','ノヴァサージ3 GS',10120);
+  R('バッシュ','ナイキ','チームハッスル D12',6500);
+  R('バッシュ','ニューバランス','Two Wxy v5 GS',7480);
+  R('バッシュ','アンダーアーマー','ロックダウン7',4125);
+  R('バッシュ','アディダス','デイムX ジュニア',9990);
+  R('バスパン','ティゴラ×アクター','ショーツ',2448);
+  R('バスパン','コンバース','ゲームパンツ',2989);
+  R('バスパン','チャンピオン','プラクティスパンツ',4180);
+  R('バスパン','インザペイント','ショーツ',4680);
+  R('バスパン','エゴザル','ベーシックロゴショーツ',5500);
+  R('靴下','エゴザル','ワンポイントソックス',1320);
+  R('靴下','インザペイント','パネルソックス',1650);
+  R('靴下','インザペイント','ミドルソックス',1980);
+  R('靴下','アシックス','ローカットソックス',1100);
+  R('靴下','コンバース','ジュニアソックス2足組',1200);
+  R('Bリーグ観戦','川崎ブレイブサンダース','小中学生ワンコインチケット',500);
+  R('Bリーグ観戦','横浜ビー・コルセアーズ','3Fエンド 小学生',1500);
+  R('Bリーグ観戦','横浜ビー・コルセアーズ','3Fメイン 小学生',3000);
+  R('Bリーグ観戦','横浜ビー・コルセアーズ','親子ペア3F観戦の目安',5500);
+  return a;
+})();
+var CATS=['すべて','お小遣い','ボール','バッシュ','バスパン','靴下','Bリーグ観戦'];
+var CAT_ICON={'お小遣い':'💴','ボール':'🏀','バッシュ':'👟','バスパン':'👖','靴下':'🧦','Bリーグ観戦':'🎫'};
+
+/* ---------------------------------- state --------------------------------- */
+var state=null;
+var ui={ view:'practice', parentUnlocked:false, pinBuf:'', rewardFilter:'すべて', openSec:{}, refundDraft:'' };
+var formState={ free:{title:'',min:'',coins:3}, game:{date:'',opp:'',fg:0,ft:0,an:0} };
+var DATE_OVERRIDE=null;
+var session=null;
+
+function $ (sel,root){ return (root||document).querySelector(sel); }
+function $$(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+function esc(s){ return String(s===null||s===undefined?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmt(n){ return (Number(n)||0).toLocaleString('ja-JP'); }
+function mmss(sec){ sec=Math.max(0,Math.round(sec)); return Math.floor(sec/60)+':'+pad2(sec%60); }
+function todayStr(){ if(DATE_OVERRIDE) return DATE_OVERRIDE; var d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function monthKey(){ return todayStr().slice(0,7); }
+function nowIso(){ return new Date().toISOString(); }
+function newId(prefix){
+  var d=new Date(); var r=Math.random().toString(36).slice(2,6).toUpperCase();
+  return prefix+'-'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'-'+r;
+}
+
+function defaults(){
+  var st={ v:1, profiles:[], activeId:null, pdata:{}, menus:DEF_MENUS.slice(), rewards:[], settings:{ pin:'1234', fails:0, lockUntil:0 }, createdAt:nowIso() };
+  st.rewards=DEF_REWARDS.map(function(r,i){ var o={id:'rw'+(i+1),cat:r.cat,maker:r.maker,name:r.name,price:r.price}; return o; });
+  st.menus=DEF_MENUS.map(function(m){ return {id:m.id,type:m.type,vid:m.vid,title:m.title,dur:m.dur,coins:m.coins,tag:m.tag}; });
+  return st;
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(!raw) return null;
+    var st=JSON.parse(raw);
+    if(!st || !Array.isArray(st.profiles)) return null;
+    if(!st.settings) st.settings={pin:'1234',fails:0,lockUntil:0};
+    if(!st.pdata) st.pdata={};
+    if(!Array.isArray(st.menus)) st.menus=[];
+    if(!Array.isArray(st.rewards)) st.rewards=[];
+    /* 旧版の19秒動画（DYhnpbqIFZk）を保存済みの端末も、新しいハンドリング動画に置き換える */
+    st.menus.forEach(function(m){
+      if(m && m.vid==='DYhnpbqIFZk'){
+        m.vid='IdnIgut-8fU';
+        m.title='ドリブル・ハンドリング基礎（いっちゃんバスケ）';
+        m.dur=87; m.coins=3; m.tag='ハンドリング';
+      }
+    });
+    st.profiles.forEach(function(p){ if(!st.pdata[p.id]) st.pdata[p.id]={coins:0,requests:[],swaps:[]}; });
+    return st;
+  }catch(e){ return null; }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ toast('保存できませんでした（空き容量を確認してね）'); }
+}
+function cur(){ if(!state) return null; var p=state.profiles.filter(function(x){return x.id===state.activeId;})[0]; if(!p){ p=state.profiles[0]; if(p) state.activeId=p.id; } return p||null; }
+function pd(){ var p=cur(); return p? state.pdata[p.id] : null; }
+
+/* ---------------------------------- toast --------------------------------- */
+var toastTimer=null;
+function toast(msg){
+  var t=$('#toast'); t.textContent=msg; t.classList.remove('hide');
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.add('hide'); },2300);
+}
+
+/* ---------------------------------- sheet --------------------------------- */
+function openSheet(html){
+  $('#sheetBody').innerHTML=html;
+  $('#sheet').classList.remove('hide');
+  document.body.style.overflow='hidden';
+}
+function closeSheet(){
+  $('#sheet').classList.add('hide');
+  $('#sheetBody').innerHTML='';
+  document.body.style.overflow='';
+  stopSession();
+}
+
+/* --------------------------------- header / nav --------------------------------- */
+function renderHeader(){
+  var p=cur(); if(!p) return;
+  $('#hdrWho').textContent=p.name+'（'+p.grade+'）';
+  $('#hdrBal').textContent='🪙 '+fmt(state.pdata[p.id].coins);
+}
+function pendingCountAll(){
+  var n=0;
+  state.profiles.forEach(function(p){
+    (state.pdata[p.id].requests||[]).forEach(function(r){ if(r.status==='pending') n++; });
+    (state.pdata[p.id].swaps||[]).forEach(function(s){ if(s.status==='pending') n++; });
+  });
+  return n;
+}
+function renderNav(){
+  $$('#nav button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.tab===ui.view);
+    var old=b.querySelector('.dotBadge'); if(old) old.remove();
+    if(b.dataset.tab==='parent'){
+      var n=pendingCountAll();
+      if(n>0){ var s=document.createElement('span'); s.className='dotBadge'; s.textContent=n>9?'9+':String(n); b.appendChild(s); }
+    }
+  });
+}
+
+/* ---------------------------------- render --------------------------------- */
+function renderAll(){
+  if(!state || !state.profiles.length) return;
+  renderHeader(); renderNav(); renderView();
+}
+function renderView(){
+  var el=$('#view-'+ui.view);
+  $$('.view').forEach(function(v){ v.classList.add('hide'); });
+  el.classList.remove('hide');
+  var y=window.scrollY;
+  if(ui.view==='practice') el.innerHTML=viewPractice();
+  else if(ui.view==='game') el.innerHTML=viewGame();
+  else if(ui.view==='reward') el.innerHTML=viewReward();
+  else el.innerHTML=viewParent();
+  el.querySelectorAll('details[data-sec]').forEach(function(d){
+    if(ui.openSec[d.dataset.sec]) d.open=true;
+    d.addEventListener('toggle',function(){
+      if(d.open) ui.openSec[d.dataset.sec]=true; else delete ui.openSec[d.dataset.sec];
+    });
+  });
+  window.scrollTo(0,y);
+}
+
+/* ============================ 練習タブ ============================ */
+function viewPractice(){
+  var p=cur(); var d=dayInfo(pd().requests, todayStr());
+  var pctEarn=Math.min(100,d.earned);
+  var pctRes=Math.min(100,d.earned+d.reserved);
+  var menuHtml=state.menus.map(function(m){
+    var locked = m.coins>d.remaining;
+    var icon = m.type==='video'?'🎬':'⏱';
+    return '<div class="menu">'+
+      '<div class="ico">'+icon+'</div>'+
+      '<div class="main">'+
+        '<div class="t">'+esc(m.title)+'</div>'+
+        '<div class="m"><span>'+mmss(m.dur)+'</span><span>・</span><span class="coin">'+m.coins+'コイン</span>'+
+          (m.tag?'<span class="pill">'+esc(m.tag)+'</span>':'')+
+        '</div>'+
+      '</div>'+
+      (locked
+        ? '<button class="btn sm ghost" disabled>上限</button>'
+        : '<button class="btn sm primary" data-act="menu-start" data-id="'+m.id+'">開始</button>')+
+    '</div>';
+  }).join('');
+
+  var todayReqs=(pd().requests||[]).filter(function(r){ return r.date===todayStr() && (r.kind==='practice'||r.kind==='free'); })
+    .slice().reverse();
+  var todayHtml = todayReqs.length? todayReqs.map(reqRow).join('') : '<div class="empty">まだ今日の記録はないよ。1つやってみよう！</div>';
+
+  return ''+
+  '<div class="card dayCard">'+
+    '<div class="dayRow">'+
+      '<div class="dayNum">'+d.earned+'<small> / '+DAILY_PRACTICE_CAP+' コイン</small></div>'+
+      '<div class="dayRight">今日の練習コイン<br>'+
+        (d.pending>0? '<b style="color:#b26a00">承認待ち '+d.pending+'件</b>（+'+d.reserved+'）' : '<span class="pill ok">承認待ちなし</span>')+
+      '</div>'+
+    '</div>'+
+    '<div class="bar"><div class="res" style="width:'+pctRes+'%"></div><div class="fill" style="width:'+pctEarn+'%"></div></div>'+
+    '<div class="muted tiny" style="margin-top:6px">のこり <b style="color:#232733">'+d.remaining+'</b> コイン（1日'+DAILY_PRACTICE_CAP+'コインまで）</div>'+
+  '</div>'+
+
+  '<div class="sec-title"><span class="em">🎬</span>家でできる練習メニュー<span class="sub">'+state.menus.length+'個</span></div>'+
+  '<div class="card" style="padding-top:10px;padding-bottom:10px">'+menuHtml+'</div>'+
+
+  '<form id="fFree" class="card">'+
+    '<div class="sec-title" style="margin-bottom:2px"><span class="em">✍️</span>自主練をきろく<span class="sub">動画なしの練習もOK</span></div>'+
+    '<label class="f">練習内容<input id="freeTitle" data-bind="free.title" value="'+esc(formState.free.title)+'" placeholder="例：外でシュート200本" maxlength="40" autocomplete="off"></label>'+
+    '<div class="row2">'+
+      '<label class="f">時間（分）<input id="freeMin" data-bind="free.min" type="number" inputmode="numeric" min="1" max="180" value="'+esc(formState.free.min)+'" placeholder="20"></label>'+
+      '<label class="f">コイン<select id="freeCoins" data-bind="free.coins">'+optCoins(formState.free.coins)+'</select></label>'+
+    '</div>'+
+    '<div class="hint" style="margin-top:8px">自主練も1日'+DAILY_PRACTICE_CAP+'コインの上限にふくまれます。</div>'+
+    '<div style="height:10px"></div>'+
+    '<button class="btn primary" type="submit">承認申請する</button>'+
+  '</form>'+
+
+  '<div class="sec-title"><span class="em">📋</span>今日の記録<span class="sub">'+todayReqs.length+'件</span></div>'+
+  '<div class="card">'+todayHtml+'</div>';
+}
+function optCoins(sel){
+  var s='';
+  for(var i=1;i<=10;i++){ s+='<option value="'+i+'"'+(Number(sel)===i?' selected':'')+'>'+i+' コイン</option>'; }
+  return s;
+}
+function statusPill(r){
+  if(r.status==='pending') return '<span class="pill warn">承認待ち</span>';
+  if(r.status==='approved') return '<span class="pill ok">承認済み</span>';
+  if(r.status==='rejected') return '<span class="pill">却下</span>';
+  return '<span class="pill">'+esc(r.status||'')+'</span>';
+}
+function reqRow(r){
+  var sub='';
+  if(r.kind==='practice') sub='動画メニュー ・ '+r.date;
+  else if(r.kind==='free') sub='自主練'+(r.minutes?(' ・ '+r.minutes+'分'):'')+' ・ '+r.date;
+  else if(r.kind==='game') sub='試合ボーナス ・ '+r.date+(r.detail?(' ・ FG'+r.detail.fg+' / FT2本'+r.detail.ft+' / AND1 '+r.detail.andOne):'');
+  return '<div class="listItem">'+
+    '<div class="li-main"><div class="li-t">'+esc(r.title)+'</div><div class="li-s">'+esc(sub)+'</div></div>'+
+    '<div style="text-align:right"><div style="font-weight:900;color:#ff6a1a;font-size:13px">'+fmt(r.coins)+'</div>'+statusPill(r)+'</div>'+
+  '</div>';
+}
+
+/* ============================ 試合タブ ============================ */
+function viewGame(){
+  var g=formState.game;
+  if(!g.date) g.date=todayStr();
+  var t=gameTotal(g.fg,g.ft,g.an);
+  var games=(pd().requests||[]).filter(function(r){ return r.kind==='game'; }).slice().reverse().slice(0,12);
+  var listHtml=games.length? games.map(reqRow).join('') : '<div class="empty">まだ試合の記録はないよ。</div>';
+
+  return ''+
+  '<div class="card" style="background:linear-gradient(150deg,#fff,#f3f6ff);border-color:#dfe5fb">'+
+    '<div class="sec-title" style="margin-bottom:2px"><span class="em">🔥</span>試合ボーナス<span class="sub">練習の上限とは別枠</span></div>'+
+    '<div class="muted small">試合でがんばった分は、練習の1日100コイン上限とは別にためられるよ。</div>'+
+  '</div>'+
+  '<form id="fGame" class="card">'+
+    '<div class="row2">'+
+      '<label class="f">試合日<input type="date" id="gameDate" data-bind="game.date" value="'+esc(g.date)+'"></label>'+
+      '<label class="f">相手・メモ<input id="gameOpp" data-bind="game.opp" value="'+esc(g.opp)+'" placeholder="例：〇〇ミニバス" maxlength="30" autocomplete="off"></label>'+
+    '</div>'+
+    '<div style="height:6px"></div>'+
+    stat('fg','フィールドゴール成功','1本50 / 2本150 / 3本300 / 4本目から+100',g.fg)+
+    stat('ft','フリースロー（2本とも成功した回数）','1回につき +100',g.ft)+
+    stat('an','バスカン（アンドワン）1スロー成功','1本につき +50',g.an)+
+    '<div class="calc" id="gameCalc">'+gameCalcHTML(g)+'</div>'+
+    '<div style="height:10px"></div>'+
+    '<button class="btn primary" type="submit">承認申請する</button>'+
+  '</form>'+
+  '<div class="sec-title"><span class="em">🗂</span>試合の記録<span class="sub">'+(pd().requests||[]).filter(function(r){return r.kind==='game';}).length+'件</span></div>'+
+  '<div class="card">'+listHtml+'</div>';
+}
+function stat(k,label,note,val){
+  return '<div class="stat">'+
+    '<div class="sl">'+esc(label)+'<small>'+esc(note)+'</small></div>'+
+    '<div class="stepper">'+
+      '<button type="button" data-act="step" data-k="'+k+'" data-d="-1">−</button>'+
+      '<span class="v" id="v-'+k+'">'+val+'</span>'+
+      '<button type="button" data-act="step" data-k="'+k+'" data-d="1">＋</button>'+
+    '</div>'+
+  '</div>';
+}
+function gameCalcHTML(g){
+  var t=gameTotal(g.fg,g.ft,g.an);
+  return '<div class="cr"><span>フィールドゴール '+g.fg+'本</span><span>+'+fmt(t.fg)+'</span></div>'+
+         '<div class="cr"><span>フリースロー '+g.ft+'回（2本成功）</span><span>+'+fmt(t.ft)+'</span></div>'+
+         '<div class="cr"><span>バスカン '+g.an+'本</span><span>+'+fmt(t.andOne)+'</span></div>'+
+         '<div class="cr total"><span>合計</span><span class="cv">'+fmt(t.total)+' コイン</span></div>';
+}
+
+/* ============================ ご褒美タブ ============================ */
+function viewReward(){
+  var p=cur(); var bal=Number(pd().coins)||0;
+  var f=ui.rewardFilter;
+  var list=state.rewards.filter(function(r){ return f==='すべて' || r.cat===f; });
+  var chips=CATS.map(function(c){ return '<button class="chip'+(c===f?' on':'')+'" data-act="filter" data-cat="'+esc(c)+'">'+esc(c)+'</button>'; }).join('');
+  var items=list.map(function(r){
+    var left=r.price-bal;
+    var can=left<=0;
+    return '<div class="reward">'+
+      '<div class="thumb">'+(CAT_ICON[r.cat]||'🎁')+'</div>'+
+      '<div class="rm">'+
+        '<div class="maker">'+esc(r.maker)+'</div>'+
+        '<div class="name">'+esc(r.name)+'</div>'+
+        '<div class="price">'+fmt(r.price)+' コイン</div>'+
+        '<div class="left'+(can?' can':'')+'">'+(can?'交換できる！':'あと '+fmt(left)+' コイン')+'</div>'+
+      '</div>'+
+      '<button class="btn sm '+(can?'primary':'ghost')+'" data-act="reward-ask" data-id="'+r.id+'"'+(can?'':' disabled')+'>交換申請</button>'+
+    '</div>';
+  }).join('');
+
+  var swaps=(pd().swaps||[]).slice().reverse();
+  var swapHtml=swaps.length? swaps.map(function(s){
+    var st = s.status==='pending'? '<span class="pill warn">申請中</span>' :
+             s.status==='done'? '<span class="pill ok">交換完了 ✅</span>' :
+             s.status==='refunded'? '<span class="pill navy">返還済み</span>' : '<span class="pill">'+esc(s.status)+'</span>';
+    var actions = s.status==='pending'
+      ? '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+
+          '<a class="btn sm ghost" style="text-decoration:none" href="'+lineUrl(applyText(s)) +'" target="_blank" rel="noopener">LINEで送る</a>'+
+          '<button class="btn sm ghost" data-act="copy-apply" data-id="'+s.id+'">申請文コピー</button>'+
+        '</div>' : '';
+    return '<div class="listItem" style="display:block">'+
+      '<div style="display:flex;align-items:center;gap:8px">'+
+        '<div class="li-main"><div class="li-t">'+esc(s.maker)+' '+esc(s.name)+'</div>'+
+        '<div class="li-s">'+esc(s.id)+' ・ '+esc(s.date)+' ・ '+fmt(s.price)+'コイン</div></div>'+st+
+      '</div>'+actions+
+    '</div>';
+  }).join('') : '<div class="empty">まだ交換申請はないよ。</div>';
+
+  return ''+
+  '<div class="card" style="background:linear-gradient(150deg,#fff,#fff5e9);border-color:#ffddb9">'+
+    '<div class="muted tiny">いまのコイン</div>'+
+    '<div class="balance"><div class="big">'+fmt(bal)+'<small>コイン</small></div><div class="muted small" style="margin-left:auto;text-align:right">1コイン＝1円<br>ご褒美と交換できる</div></div>'+
+  '</div>'+
+  '<div class="chips">'+chips+'</div>'+
+  '<div class="card" style="padding-top:4px;padding-bottom:4px">'+(items||'<div class="empty">このカテゴリの商品はまだないよ。</div>')+'</div>'+
+  '<div class="sec-title"><span class="em">🔄</span>交換の履歴・返還<span class="sub">'+swaps.length+'件</span></div>'+
+  '<div class="card">'+swapHtml+
+    '<div style="height:10px"></div>'+
+    '<button class="btn ghost" data-act="refund-open">返還用CSV／返還コードを読み込む</button>'+
+  '</div>';
+}
+function applyText(s){
+  var p=cur();
+  var nm=(p? p.name+'（'+p.grade+'）':'');
+  return '【ミニバスコイン 交換申請】\n'+
+    '申請ID: '+s.id+'\n'+
+    'なまえ: '+nm+'\n'+
+    '商品: '+s.maker+' '+s.name+'（'+s.cat+'）\n'+
+    'コイン: '+fmt(s.price)+'コイン（='+fmt(s.price)+'円）\n'+
+    '申請日: '+s.date+'\n'+
+    '※おうちの人はアプリの「親」タブで承認してください。';
+}
+function lineUrl(text){ return 'https://line.me/R/msg/text/?'+encodeURIComponent(text); }
+
+/* ============================ 親タブ ============================ */
+function viewParent(){
+  if(!ui.parentUnlocked) return pinView();
+  var pendReq=[], pendSw=[];
+  state.profiles.forEach(function(p){
+    (state.pdata[p.id].requests||[]).forEach(function(r){ if(r.status==='pending') pendReq.push({p:p,r:r}); });
+    (state.pdata[p.id].swaps||[]).forEach(function(s){ if(s.status==='pending') pendSw.push({p:p,s:s}); });
+  });
+  pendReq.sort(function(a,b){ return (a.r.createdAt||'')<(b.r.createdAt||'')?-1:1; });
+
+  var reqHtml=pendReq.length? pendReq.map(function(x){
+    var r=x.r;
+    return '<div class="listItem" style="display:block">'+
+      '<div style="display:flex;align-items:center;gap:8px">'+
+        '<div class="li-main"><div class="li-t">'+esc(r.title)+'</div>'+
+        '<div class="li-s">'+esc(x.p.name)+'（'+esc(x.p.grade)+'） ・ '+kindLabel(r.kind)+' ・ '+esc(r.date)+
+          (r.kind==='free'&&r.minutes?(' ・ '+r.minutes+'分'):'')+
+          (r.kind==='game'&&r.detail?(' ・ FG'+r.detail.fg+' / FT2本'+r.detail.ft+' / AND1 '+r.detail.andOne):'')+
+        '</div></div>'+
+        '<div style="font-weight:900;color:#ff6a1a">'+fmt(r.coins)+'</div>'+
+      '</div>'+
+      '<div class="rowBtn" style="margin-top:7px">'+
+        '<button class="btn sm primary" data-act="approve" data-id="'+r.id+'">承認（+'+fmt(r.coins)+'）</button>'+
+        '<button class="btn sm danger" data-act="reject" data-id="'+r.id+'">却下</button>'+
+      '</div>'+
+    '</div>';
+  }).join('') : '<div class="empty">承認待ちはありません。</div>';
+
+  var swHtml=pendSw.length? pendSw.map(function(x){
+    var s=x.s;
+    return '<div class="listItem" style="display:block">'+
+      '<div style="display:flex;align-items:center;gap:8px">'+
+        '<div class="li-main"><div class="li-t">'+esc(s.maker)+' '+esc(s.name)+'</div>'+
+        '<div class="li-s">'+esc(x.p.name)+'（'+esc(x.p.grade)+'） ・ '+esc(s.id)+' ・ '+fmt(s.price)+'コイン</div></div>'+
+        '<span class="pill warn">申請中</span>'+
+      '</div>'+
+      '<div class="rowBtn" style="margin-top:7px">'+
+        '<button class="btn sm primary" data-act="swap-done" data-id="'+s.id+'">交換完了</button>'+
+        '<button class="btn sm danger" data-act="swap-refund" data-id="'+s.id+'">却下して返還</button>'+
+      '</div>'+
+    '</div>';
+  }).join('') : '<div class="empty">申請中の交換はありません。</div>';
+
+  // 直近の交換記録（交換完了コード・返還CSVの再出力用）
+  var recent=[];
+  state.profiles.forEach(function(p){
+    (state.pdata[p.id].swaps||[]).forEach(function(s){ if(s.status==='done') recent.push({p:p,s:s}); });
+  });
+  recent.sort(function(a,b){ return (a.s.doneAt||'')<(b.s.doneAt||'')?1:-1; });
+  recent=recent.slice(0,8);
+  var recentHtml=recent.length? '<div style="height:10px"></div><div class="hint" style="margin-bottom:4px">交換完了した記録（完了コードをもう一度出す）</div>'+
+    recent.map(function(x){
+      return '<div class="editRow">'+
+        '<div class="er-main">'+esc(x.s.maker)+' '+esc(x.s.name)+'<small>'+esc(x.p.name)+' ・ '+esc(x.s.id)+' ・ '+fmt(x.s.price)+'コイン</small></div>'+
+        '<button class="btn tinyBtn ghost" data-act="swap-done-code" data-id="'+x.s.id+'">完了コード</button>'+
+      '</div>';
+    }).join('') : '';
+
+  var sumHtml=state.profiles.map(function(p){
+    var d=state.pdata[p.id];
+    var m=(d.requests||[]).filter(function(r){ return r.status==='approved' && String(r.date||'').slice(0,7)===monthKey(); })
+      .reduce(function(a,r){ return a+(Number(r.coins)||0); },0);
+    var pend=(d.requests||[]).filter(function(r){return r.status==='pending';}).length+(d.swaps||[]).filter(function(s){return s.status==='pending';}).length;
+    return '<div style="padding:8px 0;border-bottom:1px dashed var(--line)">'+
+      '<div style="display:flex;align-items:center;gap:6px"><b style="font-size:13px">'+esc(p.name)+'</b><span class="pill">'+esc(p.grade)+'</span></div>'+
+      '<div class="statGrid">'+
+        '<div class="statBox"><div class="n">'+fmt(d.coins)+'</div><div class="l">いまのコイン</div></div>'+
+        '<div class="statBox"><div class="n">'+fmt(m)+'</div><div class="l">今月もらった</div></div>'+
+        '<div class="statBox"><div class="n">'+pend+'</div><div class="l">承認待ち</div></div>'+
+      '</div></div>';
+  }).join('');
+
+  var menuEdit=state.menus.map(function(m){
+    return '<div class="editBlock">'+
+      '<input class="txt" data-menu-title="'+m.id+'" value="'+esc(m.title)+'" maxlength="40">'+
+      '<div class="eb2" style="margin-top:5px">'+
+        '<label class="tiny muted" style="flex:1">長さ(秒)<input class="num" style="width:100%" type="number" min="5" max="3600" data-menu-dur="'+m.id+'" value="'+(Number(m.dur)||0)+'"></label>'+
+        '<label class="tiny muted" style="flex:1">コイン<input class="num" style="width:100%" type="number" min="1" max="10" data-menu-coins="'+m.id+'" value="'+m.coins+'"></label>'+
+        '<button class="btn tinyBtn ghost" data-act="menu-save" data-id="'+m.id+'">保存</button>'+
+        '<button class="btn tinyBtn danger" data-act="menu-del" data-id="'+m.id+'">削除</button>'+
+      '</div>'+
+      '<div class="tiny muted" style="margin-top:3px">'+esc(m.tag||'')+' ・ '+(m.type==='video'?('動画 '+esc(m.vid||'')):'タイマー')+'</div>'+
+    '</div>';
+  }).join('');
+
+  var rewardEdit=state.rewards.map(function(r){
+    return '<div class="editBlock">'+
+      '<div class="eb2">'+
+        '<input class="txt" data-reward-maker="'+r.id+'" value="'+esc(r.maker)+'" placeholder="メーカー" maxlength="20">'+
+        '<input class="txt" data-reward-name="'+r.id+'" value="'+esc(r.name)+'" placeholder="商品名" maxlength="40">'+
+      '</div>'+
+      '<div class="eb2" style="margin-top:5px">'+
+        '<label class="tiny muted" style="flex:1">価格(コイン)<input class="num" style="width:100%" type="number" min="1" data-reward-price="'+r.id+'" value="'+r.price+'"></label>'+
+        '<button class="btn tinyBtn ghost" data-act="reward-save" data-id="'+r.id+'">保存</button>'+
+        '<button class="btn tinyBtn danger" data-act="reward-del" data-id="'+r.id+'">削除</button>'+
+      '</div>'+
+      '<div class="tiny muted" style="margin-top:3px">'+esc(r.cat)+'</div>'+
+    '</div>';
+  }).join('');
+
+  var profEdit=state.profiles.map(function(p){
+    return '<div class="editRow">'+
+      '<input class="txt" value="'+esc(p.name)+'" data-prof-name="'+p.id+'" maxlength="12">'+
+      '<select style="width:84px;margin:0;padding:7px 8px;font-size:13px" data-prof-grade="'+p.id+'">'+
+        ['小1','小2','小3','小4','小5','小6','中1','中2','中3'].map(function(g){ return '<option'+(g===p.grade?' selected':'')+'>'+g+'</option>'; }).join('')+
+      '</select>'+
+      '<button class="btn tinyBtn ghost" data-act="prof-save" data-id="'+p.id+'">保存</button>'+
+    '</div>';
+  }).join('');
+
+  return ''+
+  '<div class="card">'+
+    '<div class="sec-title" style="margin-bottom:6px"><span class="em">🔐</span>親モード<span class="sub"><button class="btn tinyBtn ghost" data-act="parent-lock">ロック</button></span></div>'+
+    sumHtml+
+  '</div>'+
+
+  '<div class="sec-title"><span class="em">📝</span>承認待ち<span class="sub">'+pendReq.length+'件</span></div>'+
+  '<div class="card">'+reqHtml+'</div>'+
+
+  '<div class="sec-title"><span class="em">🎁</span>交換申請<span class="sub">'+pendSw.length+'件</span></div>'+
+  '<div class="card">'+swHtml+recentHtml+'</div>'+
+
+  '<details class="sec" data-sec="menus"><summary>🎬 練習メニューの編集</summary><div class="secBody">'+
+    menuEdit+
+    '<div style="height:10px"></div>'+
+    '<form id="fMenuAdd">'+
+      '<label class="f">メニュー名<input name="title" placeholder="例：室内ドリブル3分" maxlength="40"></label>'+
+      '<div class="row3">'+
+        '<label class="f">種類<select name="type"><option value="video">YouTube動画</option><option value="timer">タイマー</option></select></label>'+
+        '<label class="f">秒数<input name="dur" type="number" inputmode="numeric" min="5" max="3600" placeholder="180"></label>'+
+        '<label class="f">コイン<input name="coins" type="number" inputmode="numeric" min="1" max="10" value="3"></label>'+
+      '</div>'+
+      '<label class="f">YouTube動画ID（動画のとき）<input name="vid" placeholder="dJLy7YNt8g0" maxlength="20"></label>'+
+      '<div style="height:9px"></div><button class="btn navy" type="submit">メニューを追加</button>'+
+    '</form>'+
+  '</div></details>'+
+
+  '<details class="sec" data-sec="rewards"><summary>🎁 ご褒美の編集（メーカー・商品名・単価）</summary><div class="secBody">'+
+    '<div class="hint" style="margin-bottom:8px">単価は今日の実売価格に更新できます。1コイン＝1円。</div>'+
+    rewardEdit+
+    '<div style="height:10px"></div>'+
+    '<form id="fRewardAdd">'+
+      '<label class="f">カテゴリ<select name="cat">'+CATS.filter(function(c){return c!=='すべて';}).map(function(c){ return '<option>'+esc(c)+'</option>'; }).join('')+'</select></label>'+
+      '<div class="row2">'+
+        '<label class="f">メーカー<input name="maker" placeholder="例：モルテン" maxlength="20"></label>'+
+        '<label class="f">価格（コイン）<input name="price" type="number" inputmode="numeric" min="1" placeholder="4800"></label>'+
+      '</div>'+
+      '<label class="f">商品名<input name="name" placeholder="例：JB5000 5号球" maxlength="40"></label>'+
+      '<div style="height:9px"></div><button class="btn navy" type="submit">ご褒美を追加</button>'+
+    '</form>'+
+  '</div></details>'+
+
+  '<details class="sec" data-sec="profiles"><summary>👦 プロフィール（名前・学年）</summary><div class="secBody">'+
+    profEdit+
+    '<div style="height:10px"></div>'+
+    '<form id="fProfileAdd">'+
+      '<div class="row2">'+
+        '<label class="f">なまえ<input name="name" placeholder="例：みお" maxlength="12"></label>'+
+        '<label class="f">学年<select name="grade">'+['小1','小2','小3','小4','小5','小6','中1','中2','中3'].map(function(g){ return '<option>'+g+'</option>'; }).join('')+'</select></label>'+
+      '</div>'+
+      '<div style="height:9px"></div><button class="btn navy" type="submit">子どもを追加</button>'+
+    '</form>'+
+  '</div></details>'+
+
+  '<details class="sec" data-sec="backup"><summary>💾 CSVバックアップ・集計</summary><div class="secBody">'+
+    '<div class="hint" style="margin-bottom:9px">全記録（プロフィール・申請・交換・メニュー・ご褒美）をCSVで保存できます。別の端末のCSVを読み込むと集計できます（同じ名前・学年の子はまとめます）。</div>'+
+    '<button class="btn ghost" data-act="csv-export">CSVを書き出す（全記録）</button>'+
+    '<div style="height:8px"></div>'+
+    '<button class="btn ghost" data-act="csv-import-pick">CSVを読み込む</button>'+
+    '<div id="importResult"></div>'+
+  '</div></details>'+
+
+  '<details class="sec" data-sec="pin"><summary>🔑 パスコード変更（4〜8桁）</summary><div class="secBody">'+
+    '<form id="fPinChange">'+
+      '<div class="row2">'+
+        '<label class="f">あたらしいパスコード<input name="p1" type="password" inputmode="numeric" maxlength="8" placeholder="4〜8桁"></label>'+
+        '<label class="f">もう一度<input name="p2" type="password" inputmode="numeric" maxlength="8" placeholder="4〜8桁"></label>'+
+      '</div>'+
+      '<div style="height:9px"></div><button class="btn navy" type="submit">変更する</button>'+
+    '</form>'+
+  '</div></details>'+
+
+  '<details class="sec" data-sec="danger"><summary>⚠️ データの初期化</summary><div class="secBody">'+
+    '<div class="hint" style="margin-bottom:9px">この端末のコイン・申請・履歴をすべて消します。元に戻せません。先にCSVを書き出しておいてください。</div>'+
+    '<button class="btn danger" data-act="reset-ask">初期化する</button>'+
+  '</div></details>'+
+
+  '<div class="hint" style="text-align:center;margin:14px 0 4px">ミニバスコイン ・ データはこの端末だけに保存</div>';
+}
+function kindLabel(k){
+  if(k==='practice') return '動画メニュー';
+  if(k==='free') return '自主練';
+  if(k==='game') return '試合ボーナス';
+  return k;
+}
+function pinView(){
+  var st=state.settings;
+  var pinLen=String(st.pin||'1234').length;
+  var dots='';
+  for(var i=0;i<pinLen;i++){ dots+='<i class="'+(i<ui.pinBuf.length?'on':'')+'"></i>'; }
+  var locked=Date.now()< (st.lockUntil||0);
+  var keys='';
+  for(var n=1;n<=9;n++){ keys+='<button data-act="pin" data-k="'+n+'">'+n+'</button>'; }
+  keys+='<button data-act="pin" data-k="del" style="font-size:15px">⌫</button>'+
+        '<button data-act="pin" data-k="0">0</button>'+
+        '<button data-act="pin" data-k="clear" style="font-size:13px">クリア</button>';
+  return '<div class="card pinWrap">'+
+    '<div class="sec-title" style="justify-content:center"><span class="em">🔒</span>親モード</div>'+
+    '<div class="muted small">パスコードを入れてね</div>'+
+    '<div class="pinDots">'+dots+'</div>'+
+    '<div class="keypad">'+keys+'</div>'+
+    '<div class="lockMsg" id="lockMsg">'+(locked? ('<span id="lockLeft">'+Math.ceil((st.lockUntil-Date.now())/1000)+'</span>秒待ってね') : (st.fails?('パスコードがちがうよ（'+st.fails+'/3）'):''))+'</div>'+
+    '<div class="hint" style="margin-top:10px">初期パスコードは 1234 です（親モードで変更できます）</div>'+
+  '</div>';
+}
+
+/* ---------------------------------- actions --------------------------------- */
+document.addEventListener('click', function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el) return;
+  var act=el.dataset.act;
+  var id=el.dataset.id;
+
+  if(act==='tab'){ switchTab(el.dataset.tab); return; }
+  if(act==='sheet-close'){ closeSheet(); return; }
+  if(act==='open-profiles'){ openProfileSheet(); return; }
+  if(act==='profile-select'){ state.activeId=id; save(); closeSheet(); renderAll(); return; }
+
+  if(act==='menu-start'){ openMenu(id); return; }
+  if(act==='yt-play'){ startYoutube(); return; }
+  if(act==='timer-start'){ startFallbackTimer(); return; }
+  if(act==='timer-pause'){ pauseFallbackTimer(); return; }
+  if(act==='practice-submit'){ submitPractice(); return; }
+
+  if(act==='step'){
+    var k=el.dataset.k, d=Number(el.dataset.d);
+    var g=formState.game;
+    var v=Math.max(0, Math.min(60, Number(g[k])+d));
+    g[k]=v;
+    var lab=$('#v-'+k); if(lab) lab.textContent=v;
+    var calc=$('#gameCalc'); if(calc) calc.innerHTML=gameCalcHTML(g);
+    return;
+  }
+
+  if(act==='filter'){ ui.rewardFilter=el.dataset.cat; renderView(); return; }
+  if(act==='reward-ask'){ askReward(id); return; }
+  if(act==='reward-confirm'){ doRewardRequest(id); return; }
+  if(act==='copy-apply'){ var sw=findSwap(id); if(sw){ showApplyText(sw.sw); } return; }
+  if(act==='refund-open'){ openRefundSheet(); return; }
+  if(act==='refund-apply'){ applyRefundFromUI(); return; }
+  if(act==='refund-file'){ pickFile('refund'); return; }
+  if(act==='copy-from'){
+    var sel=el.dataset.target; copyFrom(sel); return;
+  }
+
+  if(act==='pin'){ pinPress(el.dataset.k); return; }
+  if(act==='parent-lock'){ ui.parentUnlocked=false; ui.pinBuf=''; renderView(); toast('ロックしました'); return; }
+
+  if(act==='approve'){ approveReq(id); return; }
+  if(act==='reject'){ rejectReq(id); return; }
+  if(act==='swap-done'){ markSwapDone(id); return; }
+  if(act==='swap-done-code'){ var h2=findSwap(id); if(h2) showDoneOutput(h2.sw, true); return; }
+  if(act==='swap-refund'){ askSwapRefund(id); return; }
+  if(act==='swap-refund-ok'){ doSwapRefund(id); return; }
+
+  if(act==='menu-save'){ saveMenuCoins(id); return; }
+  if(act==='menu-del'){ delMenu(id); return; }
+  if(act==='reward-save'){ saveRewardPrice(id); return; }
+  if(act==='reward-del'){ delReward(id); return; }
+  if(act==='prof-save'){ saveProfile(id); return; }
+
+  if(act==='csv-export'){ exportCSV(); return; }
+  if(act==='csv-import-pick'){ pickFile('backup'); return; }
+  if(act==='reset-ask'){ askReset(); return; }
+  if(act==='reset-ok'){ doReset(); return; }
+
+  if(act==='confirm-ok'){ var fn=pendingConfirm; pendingConfirm=null; closeSheet(); if(fn) fn(); return; }
+  if(act==='confirm-no'){ pendingConfirm=null; closeSheet(); return; }
+});
+
+var pendingConfirm=null;
+function confirmSheet(title, body, okLabel, fn, danger){
+  pendingConfirm=fn;
+  openSheet('<div class="sheetHead"><h3>'+esc(title)+'</h3><button class="x" data-act="sheet-close">✕</button></div>'+
+    '<div class="small" style="line-height:1.6">'+body+'</div>'+
+    '<div style="height:14px"></div>'+
+    '<button class="btn '+(danger?'danger':'primary')+'" data-act="confirm-ok">'+esc(okLabel)+'</button>'+
+    '<div style="height:8px"></div><button class="btn ghost" data-act="confirm-no">やめる</button>');
+}
+
+document.addEventListener('input', function(e){
+  var t=e.target;
+  if(t.dataset && t.dataset.bind){
+    var parts=t.dataset.bind.split('.');
+    formState[parts[0]][parts[1]]=t.value;
+  }
+});
+document.addEventListener('change', function(e){
+  var t=e.target;
+  if(t.dataset && t.dataset.bind){
+    var parts=t.dataset.bind.split('.');
+    formState[parts[0]][parts[1]]=t.value;
+  }
+});
+
+document.addEventListener('submit', function(e){
+  var f=e.target;
+  if(f.id==='fSetup'){ e.preventDefault(); setupSubmit(); return; }
+  if(f.id==='fFree'){ e.preventDefault(); freeSubmit(); return; }
+  if(f.id==='fGame'){ e.preventDefault(); gameSubmit(); return; }
+  if(f.id==='fMenuAdd'){ e.preventDefault(); menuAdd(f); return; }
+  if(f.id==='fRewardAdd'){ e.preventDefault(); rewardAdd(f); return; }
+  if(f.id==='fProfileAdd'){ e.preventDefault(); profileAdd(f); return; }
+  if(f.id==='fPinChange'){ e.preventDefault(); pinChange(f); return; }
+});
+
+function switchTab(tab){
+  if(tab==='parent' && ui.view!=='parent'){ ui.pinBuf=''; }
+  if(ui.view==='parent' && tab!=='parent'){ ui.parentUnlocked=false; ui.pinBuf=''; }
+  ui.view=tab;
+  renderAll();
+  if(tab==='parent' && ui.parentUnlocked) renderView();
+}
+
+function openProfileSheet(){
+  var rows=state.profiles.map(function(p){
+    return '<button class="listItem" style="width:100%;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer" data-act="profile-select" data-id="'+p.id+'">'+
+      '<div class="li-main"><div class="li-t">'+esc(p.name)+'</div><div class="li-s">'+esc(p.grade)+' ・ '+fmt(state.pdata[p.id].coins)+'コイン</div></div>'+
+      (p.id===state.activeId?'<span class="pill ok">いま</span>':'')+
+    '</button>';
+  }).join('');
+  openSheet('<div class="sheetHead"><h3>だれがつかう？</h3><button class="x" data-act="sheet-close">✕</button></div>'+rows+
+    '<div class="hint" style="margin-top:10px">名前・学年の追加は「親」タブからできます。</div>');
+}
+
+/* ---------------------------------- setup --------------------------------- */
+function setupSubmit(){
+  var n1=($('#suName1').value||'').trim(), g1=$('#suGrade1').value;
+  var n2=($('#suName2').value||'').trim(), g2=$('#suGrade2').value;
+  if(!n1){ toast('1人目のなまえを入れてね'); $('#suName1').focus(); return; }
+  state=defaults();
+  var time=Date.now();
+  function addP(name,grade,i){
+    var pid='p'+time+i;
+    state.profiles.push({id:pid,name:name,grade:grade});
+    state.pdata[pid]={coins:0,requests:[],swaps:[]};
+    return pid;
+  }
+  state.activeId=addP(n1,g1,1);
+  if(n2) addP(n2,g2,2);
+  save();
+  $('#setup').classList.add('hide');
+  $('#app').classList.remove('hide');
+  ui.view='practice';
+  renderAll();
+  toast(n2? 'ふたり分のコイン帳ができたよ！' : 'コイン帳ができたよ！');
+}
+
+/* ------------------------------- practice session ------------------------------- */
+function openMenu(menuId){
+  var m=state.menus.filter(function(x){return x.id===menuId;})[0];
+  if(!m) return;
+  var d=dayInfo(pd().requests, todayStr());
+  if(m.coins>d.remaining){ toast('今日はのこり'+d.remaining+'コインだよ'); return; }
+
+  session={ menu:m, dur:Number(m.dur)||60, elapsed:0, mode: (m.type==='video'?'idle':'timer'), running:false,
+            base:0, t0:0, player:null, ytTimer:null, iv:null, done:false, ytSince:0 };
+  session.iv=setInterval(tickSession, 500);
+
+  var playerArea = m.type==='video'
+    ? '<div class="playerBox" id="playerBox"><div class="ph"><div class="pt">YouTubeで再生（通信あり）</div><button class="playBtn" data-act="yt-play">▶ 動画を再生する</button></div></div>'
+    : '<div class="playerBox"><div class="ph"><div class="pt">動画なしのメニュー</div><div style="font-size:26px">⏱</div></div></div>';
+
+  openSheet(
+    '<div class="sheetHead"><div><h3>'+esc(m.title)+'</h3>'+
+      '<div class="muted small">'+mmss(m.dur)+' ・ '+m.coins+'コイン ・ '+esc(m.tag||'')+'</div></div>'+
+      '<button class="x" data-act="sheet-close">✕</button></div>'+
+    playerArea+
+    '<div class="timerCard">'+
+      '<div class="tl">練習した時間</div>'+
+      '<div class="big"><span id="tElapsed">0:00</span> <small>/ '+mmss(m.dur)+'</small></div>'+
+      '<div class="bar" style="margin-top:8px"><div class="fill" id="tFill" style="width:0%"></div></div>'+
+      '<div class="msg" id="tMsg">'+(m.type==='video'? 'タイマーを開始するか動画を再生してね。':'タイマーを開始してね。')+'</div>'+
+    '</div>'+
+    (m.type==='video'
+      ? '<div style="height:10px"></div><button class="btn ghost" data-act="timer-start">タイマー開始（オフラインでもOK）</button>'
+      : '<div style="height:10px"></div><button class="btn navy" data-act="timer-start">タイマー開始</button>'+
+        '<div style="height:8px"></div><button class="btn ghost hide" data-act="timer-pause">いったん停止</button>')+
+    '<div style="height:10px"></div>'+
+    '<button class="btn primary" data-act="practice-submit" id="btnSubmit" disabled>やった！承認申請</button>'+
+    '<div class="hint" style="margin-top:8px;text-align:center">動画の長さ（'+mmss(m.dur)+'）以上になると押せるよ。</div>'
+  );
+  updateTimerUI();
+}
+
+function startFallbackTimer(){
+  if(!session) return;
+  if(session.mode==='yt' && session.player){
+    try{ session.player.pauseVideo(); }catch(e){}
+  }
+  session.mode='timer';
+  session.running=true;
+  session.base=session.elapsed;
+  session.t0=Date.now();
+  var pb=$('#playerBox');
+  if(pb){ /* keep player visible if it exists */ }
+  var msg=$('#tMsg'); if(msg){ msg.textContent='タイマー計測中…'; msg.classList.remove('ok'); }
+  var btn=document.querySelector('[data-act="timer-pause"]'); if(btn) btn.classList.remove('hide');
+  updateTimerUI();
+}
+function pauseFallbackTimer(){
+  if(!session||!session.running) return;
+  session.elapsed=Math.min(session.dur, session.base+(Date.now()-session.t0)/1000);
+  session.running=false;
+  var msg=$('#tMsg'); if(msg) msg.textContent='ストップ中（もう一度はじめると続きから）';
+  updateTimerUI();
+}
+
+var ytPromise=null, ytFail=false;
+function loadYT(){
+  if(window.YT && window.YT.Player) return Promise.resolve();
+  if(ytPromise) return ytPromise;
+  ytPromise=new Promise(function(resolve,reject){
+    var s=document.createElement('script');
+    s.src='https://www.youtube.com/iframe_api';
+    s.onerror=function(){ reject(new Error('script')); };
+    window.onYouTubeIframeAPIReady=function(){ resolve(); };
+    document.head.appendChild(s);
+    setTimeout(function(){ if(!(window.YT&&window.YT.Player)) reject(new Error('timeout')); }, 9000);
+  });
+  return ytPromise;
+}
+function startYoutube(){
+  if(!session||!session.menu.vid) return;
+  var box=$('#playerBox');
+  if(!box) return;
+  box.innerHTML='<div id="ytTarget"></div>';
+  loadYT().then(function(){
+    var st=session; if(!st) return;
+    st.player=new window.YT.Player('ytTarget',{
+      width:'100%', height:'100%', videoId:st.menu.vid,
+      playerVars:{ rel:0, modestbranding:1, playsinline:1, controls:1 },
+      events:{
+        onReady:function(ev){ try{ ev.target.playVideo(); }catch(e){} st.mode='yt'; st.lastT=0; st.ytElapsed=st.elapsed; st.ytSince=Date.now(); },
+        onStateChange:function(ev){ if(ev.data===1){ st.mode='yt'; st.lastClock=Date.now(); } },
+        onError:function(){ ytError('この動画は埋め込み再生できません。タイマーで記録してね。'); }
+      }
+    });
+    var msg=$('#tMsg'); if(msg) msg.textContent='動画を読み込み中…';
+  }).catch(function(){
+    ytError('YouTubeを読み込めませんでした（オフライン？）。タイマーで記録できるよ。');
+  });
+}
+function ytError(text){
+  ytFail=true;
+  var box=$('#playerBox');
+  if(box) box.innerHTML='<div class="ph"><div class="pt">'+esc(text)+'</div><button class="playBtn" data-act="timer-start">タイマーを開始</button></div>';
+  var msg=$('#tMsg'); if(msg) msg.textContent='タイマーのボタンを押してね。';
+  if(session){ session.mode='timer'; session.player=null; }
+}
+function tickSession(){
+  if(!session) return;
+  var s=session;
+  if(s.mode==='yt' && s.player && s.running!==false){
+    try{
+      var stt=s.player.getPlayerState();
+      if(stt===1){
+        var t=s.player.getCurrentTime();
+        if(typeof s.lastT!=='number') s.lastT=t;
+        var d=t-s.lastT;
+        if(d>0 && d<2.5){ s.elapsed=Math.min(s.dur, s.elapsed+d); }
+        s.lastT=t;
+      }
+    }catch(e){}
+  } else if(s.mode==='timer' && s.running){
+    s.elapsed=Math.min(s.dur, s.base+(Date.now()-s.t0)/1000);
+  }
+  updateTimerUI();
+}
+function updateTimerUI(){
+  if(!session) return;
+  var s=session;
+  var el=$('#tElapsed'); if(el) el.textContent=mmss(s.elapsed);
+  var fill=$('#tFill'); if(fill) fill.style.width=Math.min(100,(s.elapsed/s.dur)*100)+'%';
+  var complete=s.elapsed>=s.dur;
+  var btn=$('#btnSubmit');
+  if(btn) btn.disabled=!complete;
+  var msg=$('#tMsg');
+  if(msg){
+    if(complete){ msg.textContent='クリア！「やった！承認申請」を押してね'; msg.classList.add('ok'); }
+    else if(s.mode==='timer'&&s.running){ msg.textContent='のこり '+Math.ceil(s.dur-s.elapsed)+'秒…'; msg.classList.remove('ok'); }
+    else if(s.mode==='yt' && s.ytSince && Date.now()-s.ytSince>15000 && s.elapsed<1){
+      msg.textContent='動画が始まらないときは「タイマー開始」で記録できるよ'; msg.classList.remove('ok');
+    }
+  }
+}
+function stopSession(){
+  if(session){
+    if(session.iv) clearInterval(session.iv);
+    try{ if(session.player && session.player.stopVideo) session.player.stopVideo(); }catch(e){}
+  }
+  session=null;
+}
+function submitPractice(){
+  if(!session) return;
+  var s=session;
+  if(s.elapsed < s.dur){ toast('まだ動画の長さに届いていないよ'); return; }
+  var p=cur(); var data=state.pdata[p.id];
+  var chk=canAddPractice(data.requests, todayStr(), s.menu.coins);
+  if(!chk.ok){ toast('今日はのこり'+chk.remaining+'コインだから申請できないよ'); return; }
+  var req={ id:newId('PQ'), kind:'practice', menuId:s.menu.id, title:s.menu.title, coins:s.menu.coins,
+            date:todayStr(), status:'pending', createdAt:nowIso(), seconds:Math.round(s.dur) };
+  data.requests.push(req);
+  save();
+  closeSheet();
+  renderAll();
+  toast('申請したよ！おうちの人の承認を待ってね（+'+s.menu.coins+'）');
+}
+
+/* ---------------------------------- free / game submit ---------------------------------- */
+function freeSubmit(){
+  var p=cur(); var data=state.pdata[p.id];
+  var title=(formState.free.title||'').trim();
+  var min=Math.floor(Number(formState.free.min)||0);
+  var coins=Math.floor(Number(formState.free.coins)||0);
+  if(!title){ toast('練習内容を入れてね'); var el=$('#freeTitle'); if(el) el.focus(); return; }
+  if(!(min>=1)){ toast('時間（分）を入れてね'); return; }
+  if(!(coins>=1&&coins<=10)){ toast('コインは1〜10で選んでね'); return; }
+  var chk=canAddPractice(data.requests, todayStr(), coins);
+  if(!chk.ok){ toast('今日はのこり'+chk.remaining+'コイン。コインを減らすか明日にしよう'); return; }
+  data.requests.push({ id:newId('FQ'), kind:'free', title:title, minutes:min, coins:coins,
+                       date:todayStr(), status:'pending', createdAt:nowIso() });
+  formState.free.title=''; formState.free.min='';
+  save(); renderAll();
+  toast('自主練を申請したよ（+'+coins+'）承認待ち！');
+}
+
+function gameSubmit(){
+  var p=cur(); var data=state.pdata[p.id];
+  var g=formState.game;
+  var t=gameTotal(g.fg,g.ft,g.an);
+  if(t.total<=0){ toast('成功数を入れてね'); return; }
+  var date=g.date||todayStr();
+  data.requests.push({ id:newId('GB'), kind:'game', title:'試合'+((g.opp||'').trim()? '（'+g.opp.trim()+'）':''),
+    detail:{fg:Number(g.fg)||0, ft:Number(g.ft)||0, andOne:Number(g.an)||0},
+    coins:t.total, date:date, status:'pending', createdAt:nowIso() });
+  formState.game.fg=0; formState.game.ft=0; formState.game.an=0; formState.game.opp='';
+  save(); renderAll();
+  toast('試合ボーナスを申請したよ（+'+fmt(t.total)+'）');
+}
+
+/* ---------------------------------- reward flow ---------------------------------- */
+function askReward(rewardId){
+  var r=state.rewards.filter(function(x){return x.id===rewardId;})[0];
+  if(!r) return;
+  var bal=Number(pd().coins)||0;
+  if(r.price>bal){ toast('あと'+fmt(r.price-bal)+'コイン足りないよ'); return; }
+  openSheet('<div class="sheetHead"><h3>交換申請する？</h3><button class="x" data-act="sheet-close">✕</button></div>'+
+    '<div class="card" style="margin:0 0 10px;background:#fff8f1;border-color:#ffddb9">'+
+      '<div class="maker" style="font-size:11px;color:#1f3a93;font-weight:800">'+esc(r.maker)+'</div>'+
+      '<div style="font-size:15px;font-weight:800;margin-top:2px">'+esc(r.name)+'</div>'+
+      '<div style="font-size:18px;font-weight:900;color:#ff6a1a;margin-top:4px">'+fmt(r.price)+' コイン</div>'+
+    '</div>'+
+    '<div class="small muted">申請すると、いったんコインを預かります（残り '+fmt(bal-r.price)+' コイン）。おうちの人がOKしたら交換、だめなら返ってくるよ。</div>'+
+    '<div style="height:14px"></div>'+
+    '<button class="btn primary" data-act="reward-confirm" data-id="'+r.id+'">申請する（'+fmt(r.price)+'コイン）</button>'+
+    '<div style="height:8px"></div><button class="btn ghost" data-act="sheet-close">やめる</button>');
+}
+function doRewardRequest(rewardId){
+  var r=state.rewards.filter(function(x){return x.id===rewardId;})[0];
+  if(!r) return;
+  var p=cur(); var data=state.pdata[p.id];
+  if(r.price>(Number(data.coins)||0)){ toast('コインが足りないよ'); return; }
+  data.coins=(Number(data.coins)||0)-r.price;
+  var sw={ id:newId('R'), profileId:p.id, rewardId:r.id, cat:r.cat, maker:r.maker, name:r.name,
+           price:r.price, date:todayStr(), status:'pending', refunded:false, createdAt:nowIso() };
+  data.swaps.push(sw);
+  save(); renderAll();
+  showApplyText(sw);
+}
+function showApplyText(sw){
+  var txt=applyText(sw);
+  openSheet('<div class="sheetHead"><div><h3>申請しました！</h3><div class="muted small">申請ID: '+esc(sw.id)+'</div></div><button class="x" data-act="sheet-close">✕</button></div>'+
+    '<div class="hint" style="margin-bottom:10px">この申請文をおうちの人に送ってね。承認されると交換、だめならコインが返ってきます。</div>'+
+    '<textarea class="refundOut" id="applyBox" readonly style="min-height:140px">'+esc(txt)+'</textarea>'+
+    '<div style="height:10px"></div>'+
+    '<a class="btn primary" style="text-decoration:none;margin-bottom:8px" href="'+lineUrl(txt)+'" target="_blank" rel="noopener">LINEでおうちの人に送る</a>'+
+    '<div style="height:8px"></div>'+
+    '<button class="btn ghost" data-act="copy-from" data-target="#applyBox">申請文をコピー</button>'+
+    '<div style="height:8px"></div><button class="btn ghost" data-act="sheet-close">閉じる</button>');
+}
+function copyFrom(sel){
+  var el=$(sel);
+  if(!el) return;
+  var txt=(el.value!==undefined? el.value : el.textContent)||'';
+  function fallback(){
+    try{ el.focus(); el.select(); var ok=document.execCommand('copy'); toast(ok?'コピーしました':'長押しで選択してコピーしてね'); }
+    catch(e){ toast('長押しで選択してコピーしてね'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('コピーしました'); }, fallback);
+  } else fallback();
+}
+
+/* ---------------------------------- refund ---------------------------------- */
+function openRefundSheet(){
+  openSheet('<div class="sheetHead"><h3>返還・交換完了を受け取る</h3><button class="x" data-act="sheet-close">✕</button></div>'+
+    '<div class="small muted" style="margin-bottom:8px">おうちの人から届いた「返還用CSV／返還コード（R-…）」か「交換完了CSV／完了コード（C-…）」をはり付けてね。同じ申請IDは2回以上反映されません。</div>'+
+    '<textarea id="refundBox" placeholder="例：R-20261129-AB12（返還）&#10;　　 C-R-20261129-AB12（交換完了）&#10;または CSV の中身をそのまま">'+esc(ui.refundDraft||'')+'</textarea>'+
+    '<div style="height:10px"></div>'+
+    '<button class="btn ghost" data-act="refund-file">ファイルを選ぶ（CSV）</button>'+
+    '<div style="height:8px"></div>'+
+    '<button class="btn primary" data-act="refund-apply">読み込む</button>'+
+    '<div id="refundResult"></div>');
+}
+function applyRefundFromUI(){
+  var box=$('#refundBox');
+  var text=box? box.value : '';
+  ui.refundDraft=text;
+  var res=applyCodes(state.pdata, text, nowIso());
+  save();
+  renderAll();
+  var box2=$('#refundResult');
+  if(box2) box2.innerHTML=refundSummaryHTML(res);
+  if(res.restored.length||res.completed.length){
+    var parts=[];
+    if(res.restored.length) parts.push(res.restored.length+'件を返還');
+    if(res.completed.length) parts.push(res.completed.length+'件を交換完了に');
+    toast(parts.join('・')+'しました');
+  } else if(res.dup.length||res.unknown.length||res.blocked.length){
+    toast('新しく反映できるものはありませんでした');
+  }
+}
+
+/* ---------------------------------- parent: approve / swaps ---------------------------------- */
+function findReq(id){
+  for(var pid in state.pdata){
+    if(!Object.prototype.hasOwnProperty.call(state.pdata,pid)) continue;
+    var arr=state.pdata[pid].requests||[];
+    for(var i=0;i<arr.length;i++){ if(arr[i].id===id) return {pid:pid,r:arr[i]}; }
+  }
+  return null;
+}
+function findSwap(id){
+  for(var pid in state.pdata){
+    if(!Object.prototype.hasOwnProperty.call(state.pdata,pid)) continue;
+    var arr=state.pdata[pid].swaps||[];
+    for(var i=0;i<arr.length;i++){ if(arr[i].id===id) return {pid:pid,sw:arr[i]}; }
+  }
+  return null;
+}
+function approveReq(id){
+  var hit=findReq(id);
+  if(!hit||hit.r.status!=='pending') return;
+  var r=hit.r, data=state.pdata[hit.pid];
+  if(r.kind==='practice'||r.kind==='free'){
+    var day=dayInfo(data.requests, r.date);
+    var room=Math.max(0, DAILY_PRACTICE_CAP-(day.earned));
+    if(r.coins>room){ toast('その日の上限をこえるので承認できません'); return; }
+  }
+  r.status='approved'; r.decidedAt=nowIso();
+  data.coins=(Number(data.coins)||0)+(Number(r.coins)||0);
+  save(); renderAll();
+  toast('承認しました（+'+fmt(r.coins)+'コイン）');
+}
+function rejectReq(id){
+  var hit=findReq(id);
+  if(!hit||hit.r.status!=='pending') return;
+  hit.r.status='rejected'; hit.r.decidedAt=nowIso();
+  save(); renderAll();
+  toast('却下しました');
+}
+function markSwapDone(id){
+  var hit=findSwap(id);
+  if(!hit) return;
+  var sw=hit.sw;
+  if(sw.status==='done'){ toast('すでに交換完了です'); return; }
+  if(sw.refunded||sw.status==='refunded'){ toast('返還済みのため完了にできません'); return; }
+  sw.status='done'; sw.doneAt=nowIso();
+  save(); renderAll();
+  showDoneOutput(sw, false);
+}
+/* 交換完了コード／CSV の出力シート */
+function doneCsv(sw){
+  return '申請ID,商品名,コイン,状態\r\n'+'C-'+csvCell(sw.id)+','+csvCell(sw.maker+' '+sw.name)+','+(Number(sw.price)||0)+',交換完了\r\n';
+}
+function showDoneOutput(sw, alreadyDone){
+  var csv=doneCsv(sw);
+  openSheet('<div class="sheetHead"><div><h3>'+(alreadyDone?'交換完了コードを出す':'交換完了にしました')+'</h3>'+
+      '<div class="muted small">申請ID: '+esc(sw.id)+'</div></div><button class="x" data-act="sheet-close">✕</button></div>'+
+    '<div class="small">'+esc(sw.maker)+' '+esc(sw.name)+' を「交換完了✅」にしました。</div>'+
+    '<div class="hint" style="margin-top:10px">子どものスマホが別の端末のときは、この完了コード（C-…）か完了CSVを送って、「返還用CSV／返還コードを読み込む」から読み込ませてください。同じ申請IDは何度読み込んでも1回だけ反映されます。</div>'+
+    '<pre class="csvView" id="doneCsvView">'+esc(csv)+'</pre>'+
+    '<textarea id="doneOut" class="refundOut" readonly style="min-height:60px">'+esc(csv)+'</textarea>'+
+    '<div style="height:10px"></div>'+
+    '<button class="btn ghost" data-act="copy-from" data-target="#doneOut">完了コードをコピー</button>'+
+    '<div style="height:8px"></div>'+
+    '<button class="btn primary" data-act="csv-download-done" data-id="'+sw.id+'">完了CSVをダウンロード</button>'+
+    '<div style="height:8px"></div><button class="btn ghost" data-act="sheet-close">閉じる</button>');
+}
+function downloadDoneCsv(id){
+  var hit=findSwap(id); if(!hit) return;
+  download('交換完了_'+hit.sw.id+'.csv', doneCsv(hit.sw));
+}
+document.addEventListener('click', function(e){
+  var el=e.target.closest('[data-act="csv-download-done"]');
+  if(!el) return;
+  downloadDoneCsv(el.dataset.id);
+});
+function askSwapRefund(id){
+  var hit=findSwap(id);
+  if(!hit) return;
+  confirmSheet('却下して返還しますか？',
+    esc(hit.sw.maker)+' '+esc(hit.sw.name)+'（'+fmt(hit.sw.price)+'コイン）<br>'+
+    'コインを子どもに返して、返還用のCSVと返還コードを出します。',
+    '却下して返還する', function(){ doSwapRefund(id); }, false);
+}
+function doSwapRefund(id){
+  var hit=findSwap(id);
+  if(!hit) return;
+  var sw=hit.sw;
+  if(sw.refunded||sw.status==='refunded'){ toast('すでに返還済みです'); return; }
+  var data=state.pdata[hit.pid];
+  sw.status='refunded'; sw.refunded=true; sw.refundedAt=nowIso();
+  data.coins=(Number(data.coins)||0)+(Number(sw.price)||0);
+  save(); renderAll();
+  var csv='申請ID,商品名,コイン\r\n'+csvCell(sw.id)+','+csvCell(sw.maker+' '+sw.name)+','+(Number(sw.price)||0)+'\r\n';
+  openSheet('<div class="sheetHead"><div><h3>返還しました</h3><div class="muted small">申請ID: '+esc(sw.id)+'</div></div><button class="x" data-act="sheet-close">✕</button></div>'+
+    '<div class="small">'+esc(sw.maker)+' '+esc(sw.name)+' の '+fmt(sw.price)+'コインを返しました（残高 '+fmt(data.coins)+'）。</div>'+
+    '<div class="hint" style="margin-top:10px">別の端末（子どものスマホ）で使うときは、このCSVを送って「返還用CSVを読み込む」で読み込ませてください。同じ申請IDは二重に返還されません。</div>'+
+    '<pre class="csvView" id="refundCsvView">'+esc(csv)+'</pre>'+
+    '<textarea id="refundOut" class="refundOut" readonly style="min-height:60px">'+esc(csv)+'</textarea>'+
+    '<div style="height:10px"></div>'+
+    '<button class="btn ghost" data-act="copy-from" data-target="#refundOut">返還コードをコピー</button>'+
+    '<div style="height:8px"></div>'+
+    '<button class="btn primary" data-act="csv-download-refund" data-id="'+sw.id+'">CSVをダウンロード</button>'+
+    '<div style="height:8px"></div><button class="btn ghost" data-act="sheet-close">閉じる</button>');
+}
+document.addEventListener('click', function(e){
+  var el=e.target.closest('[data-act="csv-download-refund"]');
+  if(!el) return;
+  var hit=findSwap(el.dataset.id); if(!hit) return;
+  var sw=hit.sw;
+  var csv='申請ID,商品名,コイン\r\n'+csvCell(sw.id)+','+csvCell(sw.maker+' '+sw.name)+','+(Number(sw.price)||0)+'\r\n';
+  download('返還_'+sw.id+'.csv', csv);
+});
+
+/* ---------------------------------- parent: editing ---------------------------------- */
+function saveMenuCoins(id){
+  var m=state.menus.filter(function(x){return x.id===id;})[0];
+  if(!m) return;
+  var ti=document.querySelector('[data-menu-title="'+id+'"]');
+  var di=document.querySelector('[data-menu-dur="'+id+'"]');
+  var inp=document.querySelector('[data-menu-coins="'+id+'"]');
+  var title=(ti&&ti.value||'').trim();
+  var dur=Math.floor(Number(di&&di.value)||0);
+  var v=Math.max(1, Math.min(10, Math.floor(Number(inp&&inp.value)||0)));
+  if(!title){ toast('メニュー名を入れてね'); return; }
+  if(!(dur>=5)){ toast('長さ（秒）は5秒以上にしてね'); return; }
+  m.title=title; m.dur=dur; m.coins=v;
+  save(); renderView(); toast('メニューを更新しました');
+}
+function delMenu(id){
+  var m=state.menus.filter(function(x){return x.id===id;})[0];
+  if(!m) return;
+  confirmSheet('メニューを削除', esc(m.title)+' を消します。よろしいですか？', '削除する', function(){
+    state.menus=state.menus.filter(function(x){return x.id!==id;});
+    save(); renderView(); toast('削除しました');
+  }, true);
+}
+function menuAdd(f){
+  var d=new FormData(f);
+  var title=(d.get('title')||'').trim();
+  var type=d.get('type')||'timer';
+  var dur=Math.floor(Number(d.get('dur'))||0);
+  var coins=Math.floor(Number(d.get('coins'))||0);
+  var vid=(d.get('vid')||'').trim();
+  if(!title){ toast('メニュー名を入れてね'); return; }
+  if(!(dur>=5)){ toast('秒数を入れてね（例：180）'); return; }
+  if(!(coins>=1&&coins<=10)){ toast('コインは1〜10で入れてね'); return; }
+  if(type==='video'&&!vid){ toast('YouTube動画IDを入れてね'); return; }
+  state.menus.push({id:'m'+Date.now(), type:type, vid:type==='video'?vid:'', title:title, dur:dur, coins:coins, tag:type==='video'?'動画':'タイマー'});
+  save(); ui.openSec['menus']=true; renderView(); toast('メニューを追加しました');
+}
+function saveRewardPrice(id){
+  var r=state.rewards.filter(function(x){return x.id===id;})[0];
+  if(!r) return;
+  var mi=document.querySelector('[data-reward-maker="'+id+'"]');
+  var ni=document.querySelector('[data-reward-name="'+id+'"]');
+  var inp=document.querySelector('[data-reward-price="'+id+'"]');
+  var maker=(mi&&mi.value||'').trim();
+  var name=(ni&&ni.value||'').trim();
+  var v=Math.floor(Number(inp&&inp.value)||0);
+  if(!maker||!name){ toast('メーカーと商品名を入れてね'); return; }
+  if(!(v>=1)){ toast('価格を入れてね'); return; }
+  r.maker=maker; r.name=name; r.price=v;
+  save(); renderView(); toast('ご褒美を更新しました');
+}
+function delReward(id){
+  var r=state.rewards.filter(function(x){return x.id===id;})[0];
+  if(!r) return;
+  confirmSheet('ご褒美を削除', esc(r.maker)+' '+esc(r.name)+' を消します。よろしいですか？', '削除する', function(){
+    state.rewards=state.rewards.filter(function(x){return x.id!==id;});
+    save(); renderView(); toast('削除しました');
+  }, true);
+}
+function rewardAdd(f){
+  var d=new FormData(f);
+  var maker=(d.get('maker')||'').trim(), name=(d.get('name')||'').trim();
+  var price=Math.floor(Number(d.get('price'))||0), cat=d.get('cat')||'ボール';
+  if(!maker||!name){ toast('メーカーと商品名を入れてね'); return; }
+  if(!(price>=1)){ toast('価格を入れてね'); return; }
+  state.rewards.push({id:'rw'+Date.now(), cat:cat, maker:maker, name:name, price:price});
+  save(); ui.openSec['rewards']=true; renderView(); toast('ご褒美を追加しました');
+}
+function saveProfile(id){
+  var p=state.profiles.filter(function(x){return x.id===id;})[0];
+  if(!p) return;
+  var ni=document.querySelector('[data-prof-name="'+id+'"]');
+  var gi=document.querySelector('[data-prof-grade="'+id+'"]');
+  var name=(ni&&ni.value||'').trim();
+  if(!name){ toast('名前を入れてね'); return; }
+  p.name=name; p.grade=gi? gi.value : p.grade;
+  save(); renderAll(); toast('プロフィールを更新しました');
+}
+function profileAdd(f){
+  var d=new FormData(f);
+  var name=(d.get('name')||'').trim(), grade=d.get('grade')||'小1';
+  if(!name){ toast('名前を入れてね'); return; }
+  var pid='p'+Date.now();
+  state.profiles.push({id:pid,name:name,grade:grade});
+  state.pdata[pid]={coins:0,requests:[],swaps:[]};
+  save(); renderAll(); toast(name+'を追加しました');
+}
+function pinChange(f){
+  var d=new FormData(f);
+  var p1=(d.get('p1')||'').trim(), p2=(d.get('p2')||'').trim();
+  if(!isPin(p1)){ toast('4〜8桁の数字にしてね'); return; }
+  if(p1!==p2){ toast('2つがちがうよ'); return; }
+  state.settings.pin=p1; state.settings.fails=0; state.settings.lockUntil=0;
+  save(); renderView(); toast('パスコードを変更しました');
+}
+
+/* ---------------------------------- pin ---------------------------------- */
+function pinPress(k){
+  var st=state.settings;
+  if(Date.now()< (st.lockUntil||0)){ toast('ロック中だよ。少し待ってね'); return; }
+  if(k==='clear'){ ui.pinBuf=''; renderView(); return; }
+  if(k==='del'){ ui.pinBuf=ui.pinBuf.slice(0,-1); renderView(); return; }
+  var need=String(st.pin||'1234').length;
+  if(ui.pinBuf.length>=need) return;
+  ui.pinBuf+=k;
+  if(ui.pinBuf.length===need){
+    if(ui.pinBuf===String(st.pin)){
+      ui.pinBuf=''; st.fails=0; ui.parentUnlocked=true; save(); renderAll(); toast('親モードを開きました');
+      return;
+    }
+    st.fails=(Number(st.fails)||0)+1;
+    ui.pinBuf='';
+    if(st.fails>=3){ st.lockUntil=Date.now()+10000; st.fails=0; save(); renderView(); toast('3回まちがえたので10秒ロックします'); return; }
+    save(); renderView(); toast('パスコードがちがうよ');
+    return;
+  }
+  renderView();
+}
+setInterval(function(){
+  if(ui.view!=='parent'||ui.parentUnlocked) return;
+  var el=$('#lockLeft');
+  if(!el) return;
+  var left=Math.ceil(((state.settings.lockUntil||0)-Date.now())/1000);
+  if(left>0) el.textContent=left;
+  else renderView();
+},500);
+
+/* ---------------------------------- CSV export / import ---------------------------------- */
+function download(name, text){
+  try{
+    var blob=new Blob(['\uFEFF'+text], {type:'text/csv;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url; a.download=name; a.style.display='none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },1500);
+    toast('CSVを書き出しました');
+  }catch(e){ toast('書き出しに失敗しました'); }
+}
+function exportCSV(){
+  var d=new Date();
+  download('ミニバスコイン_全記録_'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'.csv', buildCSV(state));
+}
+var fileMode=null;
+function pickFile(mode){
+  fileMode=mode;
+  var el=$('#filePick'); el.value='';
+  el.click();
+}
+$('#filePick').addEventListener('change', function(e){
+  var f=e.target.files&&e.target.files[0];
+  if(!f) return;
+  var mode=fileMode;
+  var reader=new FileReader();
+  reader.onload=function(){
+    var text=String(reader.result||'');
+    if(mode==='refund'){
+      ui.refundDraft=text;
+      var res=applyCodes(state.pdata, text, nowIso());
+      save(); renderAll();
+      openRefundSheet();
+      var box=$('#refundResult');
+      if(box) box.innerHTML=refundSummaryHTML(res);
+      if(res.restored.length||res.completed.length) toast('読み込みました（返還'+res.restored.length+'件 / 完了'+res.completed.length+'件）');
+    } else {
+      var r=importBackup(text);
+      renderView();
+      var box=$('#importResult');
+      if(box) box.innerHTML='<div class="hint" style="margin-top:8px">取り込み: プロフィール'+r.profiles+' / 申請'+r.requests+' / 交換'+r.swaps+' / メニュー'+r.menus+' / ご褒美'+r.rewards+'（重複スキップ'+r.skipped+'）</div>';
+      toast('CSVを読み込みました');
+    }
+  };
+  reader.readAsText(f, 'utf-8');
+});
+function refundSummaryHTML(res){
+  var html='';
+  if(res.restored.length){
+    html+='<div class="calc" style="margin-top:12px;background:#eefaf2;border-color:#bfe9cf">'+
+      '<div style="font-weight:900;color:#0f9d58;margin-bottom:4px">✔ '+res.restored.length+'件を返還しました</div>'+
+      res.restored.map(function(x){ return '<div class="cr"><span>'+esc(x.id)+' '+esc(x.name||'')+'</span><span>+'+fmt(x.coins)+'</span></div>'; }).join('')+'</div>';
+  }
+  if(res.completed.length){
+    html+='<div class="calc" style="margin-top:12px;background:#eef2ff;border-color:#c9d4ff">'+
+      '<div style="font-weight:900;color:#1f3a93;margin-bottom:4px">✅ '+res.completed.length+'件を交換完了にしました</div>'+
+      res.completed.map(function(x){ return '<div class="cr"><span>'+esc(x.name||x.id)+'</span><span>'+fmt(x.price)+'コイン</span></div>'; }).join('')+'</div>';
+  }
+  if(res.dup.length) html+='<div class="hint" style="margin-top:8px;background:#fff3dc;border-color:#ffe0a3;color:#8a5a00">重複のためスキップ: '+res.dup.length+'件（'+res.dup.map(function(x){return esc(x.id);}).join(', ')+'）</div>';
+  if(res.blocked.length) html+='<div class="hint" style="margin-top:8px;background:#fdecec;border-color:#f7c6c6;color:#a52a2a">状態が合わないためスキップ: '+res.blocked.length+'件（'+res.blocked.map(function(x){return esc(x.id);}).join(', ')+'）</div>';
+  if(res.unknown.length) html+='<div class="hint" style="margin-top:8px;background:#fdecec;border-color:#f7c6c6;color:#a52a2a">見つからない申請ID: '+res.unknown.length+'件（'+res.unknown.map(esc).join(', ')+'）</div>';
+  if(!res.ids.refund.length && !res.ids.complete.length) html+='<div class="hint" style="margin-top:8px;background:#fdecec;border-color:#f7c6c6;color:#a52a2a">コードが見つかりませんでした（R-日付-英数 / C-R-日付-英数）。</div>';
+  return html;
+}
+function importBackup(text){
+  var rows=parseCSV(text);
+  var res={profiles:0,requests:0,swaps:0,menus:0,rewards:0,skipped:0};
+  var idMap={};
+  rows.forEach(function(r){
+    if(r[0]==='PROFILE'){
+      var oldId=r[1]||'', name=(r[3]||'').trim(), grade=(r[5]||'').trim();
+      if(!oldId||!name) return;
+      var ex=state.profiles.filter(function(p){ return p.name===name && p.grade===grade; })[0];
+      if(ex){ idMap[oldId]=ex.id; return; }
+      var pid='p'+Date.now()+Math.floor(Math.random()*1000);
+      state.profiles.push({id:pid,name:name,grade:grade});
+      state.pdata[pid]={coins:Math.max(0,Math.floor(Number(r[8])||0)),requests:[],swaps:[]};
+      idMap[oldId]=pid; res.profiles++;
+    }
+  });
+  rows.forEach(function(r){
+    if(r[0]==='REQUEST'){
+      var rid=r[1], pid=idMap[r[2]]||r[2];
+      if(!rid||!state.pdata[pid]) return;
+      var exists=Object.keys(state.pdata).some(function(k){ return (state.pdata[k].requests||[]).some(function(q){return q.id===rid;}); });
+      if(exists){ res.skipped++; return; }
+      state.pdata[pid].requests.push({ id:rid, kind:r[5]||'practice', title:r[6]||'', coins:Number(r[8])||0,
+        date:r[4]||'', status:r[9]||'approved', createdAt:nowIso(), detail:null, note:r[10]||'' });
+      res.requests++;
+    } else if(r[0]==='SWAP'){
+      var sid=r[1], pid2=idMap[r[2]]||r[2];
+      if(!sid||!state.pdata[pid2]) return;
+      var ex2=Object.keys(state.pdata).some(function(k){ return (state.pdata[k].swaps||[]).some(function(q){return q.id===sid;}); });
+      if(ex2){ res.skipped++; return; }
+      var title=r[6]||''; var sp=title.indexOf(' ');
+      state.pdata[pid2].swaps.push({ id:sid, profileId:pid2, rewardId:'', cat:r[5]||'', maker:title.slice(0,sp>0?sp:0),
+        name:sp>0?title.slice(sp+1):title, price:Number(r[8])||0, date:r[4]||'', status:r[9]||'pending',
+        refunded:(r[9]==='refunded'), createdAt:nowIso() });
+      res.swaps++;
+    } else if(r[0]==='MENU'){
+      if(!r[1]||state.menus.some(function(m){return m.id===r[1];})) { res.skipped++; return; }
+      state.menus.push({ id:r[1], type:r[5]||'timer', title:r[6]||'', vid:r[7]||'', coins:Number(r[8])||1,
+        dur:Number(String(r[10]||'').replace(/[^0-9]/g,''))||60, tag:'' });
+      res.menus++;
+    } else if(r[0]==='REWARD'){
+      if(!r[1]||state.rewards.some(function(x){return x.id===r[1];})){ res.skipped++; return; }
+      var t2=r[6]||''; var sp2=t2.indexOf(' ');
+      state.rewards.push({ id:r[1], cat:r[5]||'', maker:t2.slice(0,sp2>0?sp2:0), name:sp2>0?t2.slice(sp2+1):t2, price:Number(r[8])||1 });
+      res.rewards++;
+    }
+  });
+  save();
+  return res;
+}
+function askReset(){
+  confirmSheet('データを初期化しますか？','この端末のコイン・申請・履歴・メニュー編集がすべて消えます。元に戻せません。', '初期化する', function(){
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    location.reload();
+  }, true);
+}
+
+/* ---------------------------------- boot ---------------------------------- */
+function boot(){
+  state=load();
+  if(state && state.profiles.length){
+    $('#app').classList.remove('hide');
+    ui.view='practice';
+    renderAll();
+  } else {
+    $('#setup').classList.remove('hide');
+  }
+  if(!formState.game.date) formState.game.date=todayStr();
+}
+boot();
+
+/* ---------- テスト用API（URLに #test を付けたときだけ有効。通常利用では無効） ---------- */
+if(/[#?&]test/.test(location.hash+location.search)) window.MBC={
+  version:1,
+  state:function(){ return state; },
+  fgCoins:fgCoins,
+  gameTotal:gameTotal,
+  dayInfo:dayInfo,
+  canAddPractice:canAddPractice,
+  parseCodeIds:parseCodeIds,
+  parseRefundIds:parseRefundIds,
+  applyCodes:applyCodes,
+  refundCore:refundCore,
+  buildCSV:buildCSV,
+  parseCSV:parseCSV,
+  session:function(){ return session; },
+  advance:function(sec){
+    if(!session) throw new Error('no session');
+    session.elapsed=Math.min(session.dur, session.elapsed+Number(sec||0));
+    if(session.mode==='timer'&&session.running){ session.base=session.elapsed; session.t0=Date.now(); }
+    updateTimerUI();
+    return session.elapsed;
+  },
+  setToday:function(d){ DATE_OVERRIDE=d; renderAll(); },
+  ui:function(){ return ui; },
+  go:function(v){ switchTab(v); },
+  approve:approveReq, reject:rejectReq, refundText:applyRefundFromUI
+};
+})();
+</script>
+</body>
+</html>
