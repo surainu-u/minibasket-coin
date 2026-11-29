@@ -1805,7 +1805,7 @@ function applyRealDuration(sec, sess){
   var meta=$('#sheetMeta');
   if(meta && s.menu) meta.textContent=mmss(d)+' ・ '+s.menu.coins+'コイン ・ '+(s.menu.tag||'');
   var total=$('#tTotal'); if(total) total.textContent='/ '+mmss(d);
-  var hint=$('#lockHint'); if(hint) hint.textContent='動画の長さ（'+mmss(d)+'）以上になると押せるよ。';
+  var hint=$('#lockHint'); if(hint) hint.textContent='本題の長さ（'+mmss(d)+'）以上になると押せるよ。';
   updateTimerUI();
   return true;
 }
