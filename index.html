@@ -681,22 +681,123 @@ function parseCSV(text){
   if(cur!=='' || row.length){ row.push(cur); rows.push(row); }
   return rows;
 }
+/* ---------- 週替わり（月曜〜日曜・JST） ---------- */
+/* 1970-01-05(月) を第0週の起点にする（JSTのカレンダー日付をUTCのミリ秒に置き直して計算） */
+var WEEK_EPOCH_MS = Date.UTC(1970,0,5);
+var WEEK_MS = 7*24*60*60*1000;
+var JST_MS = 9*60*60*1000;
+
+/* 日時 → JSTの年月日・曜日 */
+function jstYmd(dateObj){
+  var t = new Date((dateObj? dateObj.getTime() : Date.now()) + JST_MS);
+  return { y:t.getUTCFullYear(), m:t.getUTCMonth()+1, d:t.getUTCDate(), dow:t.getUTCDay() };
+}
+/* 週番号（月曜はじまり）。同じ週なら何度呼んでも同じ値 */
+function weekIndex(dateObj){
+  var t = new Date((dateObj? dateObj.getTime() : Date.now()) + JST_MS);
+  var day = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
+  return Math.floor((day - WEEK_EPOCH_MS) / WEEK_MS);
+}
+/* 週番号 → 表示用の期間（例：11/30〜12/6）と開始日 */
+function weekRange(wi){
+  var n = Math.floor(Number(wi)||0);
+  var start = WEEK_EPOCH_MS + n*WEEK_MS;
+  var s = new Date(start), e = new Date(start + 6*24*60*60*1000);
+  function md(d){ return (d.getUTCMonth()+1)+'/'+d.getUTCDate(); }
+  return { start: md(s), end: md(e),
+           startYmd: s.getUTCFullYear()+'-'+pad2(s.getUTCMonth()+1)+'-'+pad2(s.getUTCDate()),
+           endYmd: e.getUTCFullYear()+'-'+pad2(e.getUTCMonth()+1)+'-'+pad2(e.getUTCDate()) };
+}
+/* 決定論的な擬似乱数（同じシードなら毎回同じ並び） */
+function seededRandom(seed){
+  var t = (Number(seed)||0) >>> 0;
+  return function(){
+    t = (t + 0x6D2B79F5) >>> 0;
+    var r = Math.imul(t ^ (t>>>15), 1 | t);
+    r = (r + Math.imul(r ^ (r>>>7), 61 | r)) ^ r;
+    return ((r ^ (r>>>14)) >>> 0) / 4294967296;
+  };
+}
+function seededShuffle(list, seed){
+  var a=(list||[]).slice(), rnd=seededRandom(seed);
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var tmp=a[i]; a[i]=a[j]; a[j]=tmp; }
+  return a;
+}
+function itemKey(x){ return String((x && (x.id || x.vid || x.name)) || ''); }
+/* 常設（いつでも表示）のご褒美：お小遣い・自由枠・親が追加したアイテム */
+function isPermanentReward(r){ return !!r && (r.custom===true || r.cat==='お小遣い' || r.cat==='自由枠'); }
+
+/* 週ごとの選出。
+   - プールは salt ごとに1回だけシャッフルした固定順（毎週同じ基準）
+   - 週番号 × 選出数ぶん開始位置をずらし、前の週に入っていたものは飛ばして詰める
+   - プールが選出数の2倍以上あるので、前の週と1つも重ならないまま必ず選出数ぶん埋まる
+   - 月曜になると weekIndex が1つ進み、中身がガラッと入れ替わる */
+var _weekPickCache={};
+function weeklySelection(pool, count, wi, salt){
+  var items=(pool||[]).filter(function(x){ return x && typeof x==='object'; });
+  var n=items.length;
+  var c=Math.max(0, Math.min(n, Math.floor(Number(count)||0)));
+  if(!n || !c) return [];
+  wi=Math.max(0, Math.floor(Number(wi)||0));
+  var key=(Number(salt)||0)+'|'+c+'|'+n+'|'+items.map(itemKey).join(',');
+  var cache=_weekPickCache[key];
+  if(!cache){ cache=_weekPickCache[key]={ order:seededShuffle(items, 7919+(Number(salt)||0)), weeks:[] }; }
+  var order=cache.order;
+  while(cache.weeks.length<=wi){
+    var w=cache.weeks.length;
+    var prev=cache.weeks[w-1]||[];
+    var used={};
+    for(var p=0;p<prev.length;p++) used[itemKey(prev[p])]=1;
+    var out=[], idx=(c*w)%n, guard=0;
+    while(out.length<c && guard<n*2){
+      var it=order[idx%n];
+      if(!used[itemKey(it)]){ out.push(it); used[itemKey(it)]=1; }
+      idx++; guard++;
+    }
+    /* プールが小さくて前の週と重ならないと埋まらない場合は、重複を許してでも選出数ぶん埋める */
+    var idx2=idx, guard2=0;
+    while(out.length<c && guard2<n*2){
+      var it2=order[idx2%n];
+      if(out.indexOf(it2)<0) out.push(it2);
+      idx2++; guard2++;
+    }
+    cache.weeks.push(out);
+  }
+  /* 同じ組み合わせに戻る週でも、並び順は週ごとにシャッフルして見た目を変える */
+  return seededShuffle(cache.weeks[wi], 1234 + wi*97 + (Number(salt)||0));
+}
+
 /* ============================= LOGIC:END ============================= */
 
 /* ---------------------------------- constants --------------------------------- */
 var KEY='mbc.v1';
-/* 練習メニューの世代。上げると保存済み端末の旧メニューが新しいラインナップに置き換わる */
-var MENUS_REV=2;
-/* プロ選手・専門スキルコーチ・バスケスクールの実在動画（2026-11-30時点で公開中） */
-var DEF_MENUS=[
-  {id:'m1', type:'video', vid:'RTX5E-tTLL8', title:'自宅でできるハンドリング基礎（もりもり部屋コーチ）', dur:305, coins:8, tag:'ハンドリング'},
-  {id:'m2', type:'video', vid:'6iPDRSNsG6A', title:'毎日5分！ハンドリング＆体幹ドリル（mituakiTV）', dur:300, coins:8, tag:'体幹・ハンドリング'},
-  {id:'m3', type:'video', vid:'Z8wjaMuMLD8', title:'差がつくミニバス・ドリブル基礎7選（mituakiTV）', dur:360, coins:9, tag:'ドリブル'},
-  {id:'m4', type:'video', vid:'--QC1vgKeko', title:'元プロ直伝！バックチェンジ徹底解説（大ちゃん）', dur:300, coins:7, tag:'ドリブル'},
-  {id:'m5', type:'video', vid:'jiCM4J6eZkQ', title:'強い足腰を作る！最強フットワーク5選（B the B）', dur:296, coins:7, tag:'フットワーク'},
-  {id:'m6', type:'video', vid:'hW_7pFPSG1o', title:'スーパーマーシー直伝 ドリブル＆ハンドリング（FirstStep）', dur:557, coins:10, tag:'上級・小5向け'},
-  {id:'m7', type:'video', vid:'dWxnYF6AYmY', title:'プロ選手と学ぶ！本気の自主練ドリル（考えるバスケ）', dur:480, coins:10, tag:'上級・プロ直伝'},
-  {id:'m8', type:'video', vid:'DwQpa0dm4-M', title:'小学生のうちにやるべきドリブル32選（mituakiTV）', dur:600, coins:10, tag:'総まとめ'},
+/* 練習メニューの世代。上げると保存済み端末の旧メニューが新しい仕組みに移行する */
+var MENUS_REV=3;
+/* 週替わりで選ぶ本数 */
+var WEEK_VIDEO_COUNT=5;
+/* 週替わりご褒美ショップの点数 */
+var WEEK_REWARD_COUNT=9;
+/* 前置きをとばして本題から見られる動画プール（2026-11-30時点で公開中・oEmbedと実尺を確認）
+   start = 本題開始の秒数（0なら前置きなし）/ dur = start以降の正味の練習時間 / coins = もらえるコイン */
+var VIDEO_POOL=[
+  {vid:'5IJxxtb3ddo', title:'ドリブル15選｜ミニバス向け（FiND 渡邉コーチ）', start:10, dur:153, coins:5, tag:'ドリブル', coach:'FiND basketball school'},
+  {vid:'BD3YXHcEjgY', title:'指先を鍛えるハンドリング6種（昭和ミニバス）', start:0, dur:55, coins:3, tag:'ハンドリング', coach:'月刊バスケットボール'},
+  {vid:'F1Cct3gd2OU', title:'ジャブステップからのドライブ（1on1）', start:5, dur:204, coins:6, tag:'ドリブル', coach:'ダイアモンドBBSオンライン'},
+  {vid:'nvQ5pJ4OUVA', title:'ジョルトドリブル3選（素早いハンドリング）', start:0, dur:81, coins:3, tag:'ハンドリング', coach:'薪割り男'},
+  {vid:'jiCM4J6eZkQ', title:'強い足腰をつくるフットワーク5選（B the B）', start:12, dur:284, coins:6, tag:'フットワーク', coach:'B the B Basketball School'},
+  {vid:'--QC1vgKeko', title:'バックチェンジ徹底解説（元プロ 大ちゃん）', start:20, dur:429, coins:8, tag:'ドリブル', coach:'世界一楽しいバスケ練習'},
+  {vid:'RTX5E-tTLL8', title:'自宅ハンドリング（もりもり部屋）本題2:24〜', start:144, dur:136, coins:5, tag:'ハンドリング', coach:'もりもり部屋', exact:true},
+  {vid:'hW_7pFPSG1o', title:'スーパーマーシー直伝ドリブル＆ハンドリング', start:10, dur:547, coins:9, tag:'上級・小5向け', coach:'FirstStep youth basketball'},
+  {vid:'YhiAXqAUGAA', title:'2ボールドリブル7分トレーニング（家バス）', start:8, dur:468, coins:8, tag:'ドリブル', coach:'家バス iebas'},
+  {vid:'6iPDRSNsG6A', title:'ハンドリング＆体幹ドリル（mituakiTV）', start:12, dur:386, coins:7, tag:'体幹・ハンドリング', coach:'mituakiTV'},
+  {vid:'Z8wjaMuMLD8', title:'差がつくドリブル練習7選（mituakiTV）', start:12, dur:707, coins:9, tag:'ドリブル', coach:'mituakiTV'},
+  {vid:'I2-qohY00XI', title:'1日5分ハンドリング（大井コーチ）', start:15, dur:477, coins:8, tag:'ハンドリング', coach:'大井崇幹'},
+  {vid:'ViQy43gx_Ks', title:'テレビを見ながら5分ハンドリング（FiND）', start:10, dur:343, coins:7, tag:'ハンドリング', coach:'FiND basketball school'},
+  {vid:'ya80Saf6y-U', title:'レイアップシュートの極め方（さとしコーチ）', start:10, dur:388, coins:7, tag:'シュート', coach:'さとしコーチ'},
+  {vid:'oLp4cxtyxCA', title:'基礎ドリブル練習まとめ（mituakiTV）', start:12, dur:394, coins:7, tag:'ドリブル', coach:'mituakiTV'}
+];
+/* 常設のタイマーメニュー（屋内タイマー4種はそのまま残す） */
+var DEF_TIMERS=[
   {id:'m9', type:'timer', vid:'', title:'室内ハンドリング（8の字・レッグスルー）', dur:180, coins:4, tag:'室内'},
   {id:'m10', type:'timer', vid:'', title:'体幹トレ（プランク・スクワット）', dur:300, coins:5, tag:'体幹'},
   {id:'m11', type:'timer', vid:'', title:'ストレッチ＆クールダウン', dur:300, coins:3, tag:'ストレッチ'},
@@ -704,25 +805,35 @@ var DEF_MENUS=[
 ];
 /* 旧ラインナップの初期メニューID・動画ID（移行時に取り除く） */
 var OLD_MENU_IDS=['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11'];
-var OLD_MENU_VIDS=['dJLy7YNt8g0','IdnIgut-8fU','D8doNh9vPxU','uItQmEnMiO4','xd4EwsiwMG8','5lm6KaTGv4Y','DYhnpbqIFZk'];
+/* rev1（個人日記系）と rev2（プロ動画8本）の初期動画（移行時に常設から外す） */
+var OLD_MENU_VIDS=['dJLy7YNt8g0','IdnIgut-8fU','D8doNh9vPxU','uItQmEnMiO4','xd4EwsiwMG8','5lm6KaTGv4Y','DYhnpbqIFZk',
+                   '6iPDRSNsG6A','Z8wjaMuMLD8','dWxnYF6AYmY','DwQpa0dm4-M'];
+function videoPoolVids(){ return VIDEO_POOL.map(function(v){ return v.vid; }); }
 function migrateMenus(st){
   if(st.menusRev===MENUS_REV) return false;
   var old=Array.isArray(st.menus)? st.menus : [];
-  /* 旧初期メニュー（旧ID・旧動画ID）は落とし、親が自分で追加したメニューは残す */
+  var poolVids=videoPoolVids();
+  /* タイマーと親が追加したメニューは常設として残す。
+     週替わりプールの動画と旧ラインナップは常設リストから外す（プール側で毎週選ばれる） */
   var kept=old.filter(function(m){
     if(!m || typeof m!=='object') return false;
-    return !(OLD_MENU_IDS.indexOf(m.id)>=0 || (m.vid && OLD_MENU_VIDS.indexOf(m.vid)>=0));
+    if(m.type==='timer') return true;
+    if(!m.vid) return true;
+    if(poolVids.indexOf(m.vid)>=0) return false;
+    if(OLD_MENU_VIDS.indexOf(m.vid)>=0) return false;
+    return true;
   });
-  var next=DEF_MENUS.map(function(d){
-    return {id:d.id,type:d.type,vid:d.vid,title:d.title,dur:d.dur,coins:d.coins,tag:d.tag};
+  DEF_TIMERS.forEach(function(t){
+    if(!kept.some(function(m){ return m.id===t.id; })){
+      kept.push({id:t.id,type:t.type,vid:t.vid,title:t.title,dur:t.dur,coins:t.coins,tag:t.tag});
+    }
   });
-  kept.forEach(function(m){ if(!next.some(function(x){return x.id===m.id;})) next.push(m); });
-  st.menus=next;
+  st.menus=kept;
   st.menusRev=MENUS_REV;
   return true;
 }
 var DEF_REWARDS=(function(){
-  var a=[]; function R(cat,maker,name,price){ a.push({cat:cat,maker:maker,name:name,price:price}); }
+  var a=[]; function R(cat,maker,name,price){ a.push({cat:cat,maker:maker,name:name,price:price,custom:false}); }
   R('お小遣い','現金','100円玉',100);
   R('お小遣い','現金','500円玉',500);
   R('お小遣い','現金','1,000円札',1000);
@@ -754,8 +865,54 @@ var DEF_REWARDS=(function(){
   R('Bリーグ観戦','横浜ビー・コルセアーズ','親子ペア3F観戦の目安',5500);
   return a;
 })();
-var CATS=['すべて','お小遣い','ボール','バッシュ','バスパン','靴下','Bリーグ観戦'];
-var CAT_ICON={'お小遣い':'💴','ボール':'🏀','バッシュ':'👟','バスパン':'👖','靴下':'🧦','Bリーグ観戦':'🎫'};
+var CATS=['すべて','お小遣い','自由枠','ボール','バッシュ','バスパン','靴下','Bリーグ観戦'];
+var CAT_ICON={'お小遣い':'💴','自由枠':'🎀','ボール':'🏀','バッシュ':'👟','バスパン':'👖','靴下':'🧦','Bリーグ観戦':'🎫'};
+
+/* 初期ラインナップのご褒美ID（rw1〜rwN）。これ以外は親が追加した常設アイテム扱い */
+function markCustomRewards(list){
+  var builtin={};
+  DEF_REWARDS.forEach(function(_,i){ builtin['rw'+(i+1)]=1; });
+  (list||[]).forEach(function(r){
+    if(!r || typeof r!=='object') return;
+    if(!builtin[r.id]) r.custom=true;
+    if(typeof r.custom!=='boolean') r.custom=false;
+  });
+  return list||[];
+}
+
+/* ---------- 今週のメニュー・ご褒美（週替わり） ---------- */
+function nowDate(){ if(DATE_OVERRIDE) return new Date(DATE_OVERRIDE+'T12:00:00+09:00'); return new Date(); }
+function currentWeekIndex(){ return weekIndex(nowDate()); }
+function currentWeekRange(){ return weekRange(currentWeekIndex()); }
+
+/* 今週の練習動画（poolから5本）。start秒から本題が始まる */
+function weeklyVideoMenus(wi){
+  var idx=(wi===undefined||wi===null)? currentWeekIndex() : wi;
+  return weeklySelection(VIDEO_POOL, WEEK_VIDEO_COUNT, idx, 11).map(function(v){
+    return { id:'mv-'+v.vid, type:'video', vid:v.vid, title:v.title, start:Number(v.start)||0,
+             dur:Number(v.dur)||300, coins:Number(v.coins)||5, tag:v.tag||'', coach:v.coach||'',
+             exact:v.exact===true, week:true };
+  });
+}
+/* 練習タブに並ぶ全メニュー（今週の動画 → 常設のタイマー・親が追加したもの） */
+function practiceMenus(){ return weeklyVideoMenus().concat(state && state.menus? state.menus : []); }
+function findMenu(id){
+  var list=practiceMenus();
+  for(var i=0;i<list.length;i++){ if(list[i].id===id) return list[i]; }
+  return null;
+}
+
+/* 常設（いつでも表示）のご褒美：お小遣い・自由枠・親が追加したアイテム */
+function permanentRewards(){ return (state.rewards||[]).filter(isPermanentReward); }
+function weeklyRewardPool(){ return (state.rewards||[]).filter(function(r){ return !isPermanentReward(r); }); }
+/* 今週のご褒美ショップ（商品プールから毎週9点・前週と重ならない） */
+function weeklyRewards(wi){
+  var idx=(wi===undefined||wi===null)? currentWeekIndex() : wi;
+  return weeklySelection(weeklyRewardPool(), WEEK_REWARD_COUNT, idx, 23);
+}
+function visibleRewards(){
+  return permanentRewards().concat(weeklyRewards());
+}
 
 /* ---------------------------------- state --------------------------------- */
 var state=null;
@@ -781,9 +938,9 @@ function newId(prefix){
 }
 
 function defaults(){
-  var st={ v:1, menusRev:MENUS_REV, profiles:[], activeId:null, pdata:{}, menus:DEF_MENUS.slice(), rewards:[], settings:{ pin:'1234', fails:0, lockUntil:0 }, createdAt:nowIso() };
-  st.rewards=DEF_REWARDS.map(function(r,i){ var o={id:'rw'+(i+1),cat:r.cat,maker:r.maker,name:r.name,price:r.price,img:''}; return o; });
-  st.menus=DEF_MENUS.map(function(m){ return {id:m.id,type:m.type,vid:m.vid,title:m.title,dur:m.dur,coins:m.coins,tag:m.tag}; });
+  var st={ v:1, menusRev:MENUS_REV, profiles:[], activeId:null, pdata:{}, menus:DEF_TIMERS.slice(), rewards:[], settings:{ pin:'1234', fails:0, lockUntil:0 }, createdAt:nowIso() };
+  st.rewards=DEF_REWARDS.map(function(r,i){ var o={id:'rw'+(i+1),cat:r.cat,maker:r.maker,name:r.name,price:r.price,img:'',custom:false}; return o; });
+  st.menus=DEF_TIMERS.map(function(m){ return {id:m.id,type:m.type,vid:m.vid,title:m.title,dur:m.dur,coins:m.coins,tag:m.tag}; });
   return st;
 }
 function load(){
@@ -798,6 +955,8 @@ function load(){
     if(!Array.isArray(st.rewards)) st.rewards=[];
     /* 写真機能の追加前のご褒美データは img を '' で補う（コイン・履歴はそのまま） */
     normalizeRewards(st.rewards);
+    /* 週替わり導入：初期ラインナップ（rw1〜）以外は「親が追加した常設アイテム」として扱う */
+    markCustomRewards(st.rewards);
     /* 旧ラインナップ（個人日記系の動画）を保存済みの端末も、プロ・専門コーチの動画へ自動更新する */
     if(migrateMenus(st)){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
     st.profiles.forEach(function(p){ if(!st.pdata[p.id]) st.pdata[p.id]={coins:0,requests:[],swaps:[]}; });
@@ -880,26 +1039,32 @@ function renderView(){
 }
 
 /* ============================ 練習タブ ============================ */
+function menuRow(m,d){
+  var locked = m.coins>d.remaining;
+  var icon = m.type==='video'?'🎬':'⏱';
+  return '<div class="menu" data-menu-row="'+esc(m.id)+'">'+
+    '<div class="ico">'+icon+'</div>'+
+    '<div class="main">'+
+      '<div class="t">'+esc(m.title)+'</div>'+
+      '<div class="m"><span>'+mmss(m.dur)+'</span><span>・</span><span class="coin">'+m.coins+'コイン</span>'+
+        (m.tag?'<span class="pill">'+esc(m.tag)+'</span>':'')+
+        (m.type==='video'&&Number(m.start)>0?'<span class="pill navy">本題から</span>':'')+
+      '</div>'+
+    '</div>'+
+    (locked
+      ? '<button class="btn sm ghost" disabled>上限</button>'
+      : '<button class="btn sm primary" data-act="menu-start" data-id="'+esc(m.id)+'">開始</button>')+
+  '</div>';
+}
 function viewPractice(){
   var p=cur(); var d=dayInfo(pd().requests, todayStr());
   var pctEarn=Math.min(100,d.earned);
   var pctRes=Math.min(100,d.earned+d.reserved);
-  var menuHtml=state.menus.map(function(m){
-    var locked = m.coins>d.remaining;
-    var icon = m.type==='video'?'🎬':'⏱';
-    return '<div class="menu">'+
-      '<div class="ico">'+icon+'</div>'+
-      '<div class="main">'+
-        '<div class="t">'+esc(m.title)+'</div>'+
-        '<div class="m"><span>'+mmss(m.dur)+'</span><span>・</span><span class="coin">'+m.coins+'コイン</span>'+
-          (m.tag?'<span class="pill">'+esc(m.tag)+'</span>':'')+
-        '</div>'+
-      '</div>'+
-      (locked
-        ? '<button class="btn sm ghost" disabled>上限</button>'
-        : '<button class="btn sm primary" data-act="menu-start" data-id="'+m.id+'">開始</button>')+
-    '</div>';
-  }).join('');
+  var wr=currentWeekRange();
+  var weekMenus=weeklyVideoMenus();
+  var fixedMenus=state.menus||[];
+  var weekHtml=weekMenus.map(function(m){ return menuRow(m,d); }).join('');
+  var fixedHtml=fixedMenus.map(function(m){ return menuRow(m,d); }).join('');
 
   var todayReqs=(pd().requests||[]).filter(function(r){ return r.date===todayStr() && (r.kind==='practice'||r.kind==='free'); })
     .slice().reverse();
@@ -917,8 +1082,12 @@ function viewPractice(){
     '<div class="muted tiny" style="margin-top:6px">のこり <b style="color:#232733">'+d.remaining+'</b> コイン（1日'+DAILY_PRACTICE_CAP+'コインまで）</div>'+
   '</div>'+
 
-  '<div class="sec-title"><span class="em">🎬</span>家でできる練習メニュー<span class="sub">'+state.menus.length+'個</span></div>'+
-  '<div class="card" style="padding-top:10px;padding-bottom:10px">'+menuHtml+'</div>'+
+  '<div class="sec-title" id="weekTitle"><span class="em">📅</span>今週の練習メニュー<span class="sub">'+wr.start+'〜'+wr.end+'</span></div>'+
+  '<div class="hint" id="weekHint" style="margin:-4px 2px 8px">毎週月曜にガラッと入れ替わるよ（今週は'+weekMenus.length+'本）</div>'+
+  '<div class="card" style="padding-top:10px;padding-bottom:10px">'+(weekHtml||'<div class="empty">今週の動画は準備中だよ。</div>')+'</div>'+
+
+  '<div class="sec-title"><span class="em">⏱</span>いつでもできる練習<span class="sub">常設 '+fixedMenus.length+'個</span></div>'+
+  '<div class="card" style="padding-top:10px;padding-bottom:10px">'+fixedHtml+'</div>'+
 
   '<form id="fFree" class="card">'+
     '<div class="sec-title" style="margin-bottom:2px"><span class="em">✍️</span>自主練をきろく<span class="sub">動画なしの練習もOK</span></div>'+
@@ -1005,28 +1174,49 @@ function gameCalcHTML(g){
 }
 
 /* ============================ ご褒美タブ ============================ */
+function rewardRow(r,bal){
+  var left=r.price-bal;
+  var can=left<=0;
+  return '<div class="reward" data-reward-row="'+esc(r.id)+'">'+
+    rewardThumb(r)+
+    '<div class="rm">'+
+      '<div class="maker">'+esc(r.maker)+'</div>'+
+      '<div class="name">'+esc(r.name)+'</div>'+
+      '<div class="price">'+fmt(r.price)+' コイン</div>'+
+      '<div class="left'+(can?' can':'')+'">'+(can?'交換できる！':'あと '+fmt(left)+' コイン')+'</div>'+
+    '</div>'+
+    '<div class="rr">'+
+      '<button class="btn sm '+(can?'primary':'ghost')+'" data-act="reward-ask" data-id="'+esc(r.id)+'"'+(can?'':' disabled')+'>交換申請</button>'+
+      '<a class="look" data-look="'+esc(r.id)+'" href="'+esc(rewardSearchUrl(r))+'" target="_blank" rel="noopener noreferrer">🔍 実物写真を見る</a>'+
+    '</div>'+
+  '</div>';
+}
 function viewReward(){
   var p=cur(); var bal=Number(pd().coins)||0;
   var f=ui.rewardFilter;
-  var list=state.rewards.filter(function(r){ return f==='すべて' || r.cat===f; });
+  var wr=currentWeekRange();
+  var perm=permanentRewards();
+  var week=weeklyRewards();
   var chips=CATS.map(function(c){ return '<button class="chip'+(c===f?' on':'')+'" data-act="filter" data-cat="'+esc(c)+'">'+esc(c)+'</button>'; }).join('');
-  var items=list.map(function(r){
-    var left=r.price-bal;
-    var can=left<=0;
-    return '<div class="reward" data-reward-row="'+r.id+'">'+
-      rewardThumb(r)+
-      '<div class="rm">'+
-        '<div class="maker">'+esc(r.maker)+'</div>'+
-        '<div class="name">'+esc(r.name)+'</div>'+
-        '<div class="price">'+fmt(r.price)+' コイン</div>'+
-        '<div class="left'+(can?' can':'')+'">'+(can?'交換できる！':'あと '+fmt(left)+' コイン')+'</div>'+
+
+  var listCard='';
+  if(f==='すべて'){
+    listCard=
+      '<div class="sec-title" id="weekRewardTitle"><span class="em">🎁</span>今週のご褒美ショップ<span class="sub">'+wr.start+'〜'+wr.end+'</span></div>'+
+      '<div class="hint" id="weekRewardHint" style="margin:-4px 2px 8px">毎週月曜にガラッと入れ替わるよ（今週は'+week.length+'点）</div>'+
+      '<div class="card" style="padding-top:4px;padding-bottom:4px">'+
+        (week.length? week.map(function(r){ return rewardRow(r,bal); }).join('') : '<div class="empty">今週の商品は準備中だよ。</div>')+
       '</div>'+
-      '<div class="rr">'+
-        '<button class="btn sm '+(can?'primary':'ghost')+'" data-act="reward-ask" data-id="'+r.id+'"'+(can?'':' disabled')+'>交換申請</button>'+
-        '<a class="look" data-look="'+r.id+'" href="'+esc(rewardSearchUrl(r))+'" target="_blank" rel="noopener noreferrer">🔍 実物写真を見る</a>'+
-      '</div>'+
+      '<div class="sec-title"><span class="em">🧡</span>いつでも交換できるご褒美<span class="sub">常設 '+perm.length+'点</span></div>'+
+      '<div class="card" style="padding-top:4px;padding-bottom:4px">'+
+        (perm.length? perm.map(function(r){ return rewardRow(r,bal); }).join('') : '<div class="empty">お小遣いなどの常設商品はまだないよ。</div>')+
+      '</div>';
+  } else {
+    var fl=perm.concat(week).filter(function(r){ return r.cat===f; });
+    listCard='<div class="card" style="padding-top:4px;padding-bottom:4px">'+
+      (fl.length? fl.map(function(r){ return rewardRow(r,bal); }).join('') : '<div class="empty">このカテゴリの商品は今週はないよ。</div>')+
     '</div>';
-  }).join('');
+  }
 
   var swaps=(pd().swaps||[]).slice().reverse();
   var swapHtml=swaps.length? swaps.map(function(s){
@@ -1052,7 +1242,7 @@ function viewReward(){
     '<div class="balance"><div class="big">'+fmt(bal)+'<small>コイン</small></div><div class="muted small" style="margin-left:auto;text-align:right">1コイン＝1円<br>ご褒美と交換できる</div></div>'+
   '</div>'+
   '<div class="chips">'+chips+'</div>'+
-  '<div class="card" style="padding-top:4px;padding-bottom:4px">'+(items||'<div class="empty">このカテゴリの商品はまだないよ。</div>')+'</div>'+
+  listCard+
   '<div class="sec-title"><span class="em">🔄</span>交換の履歴・返還<span class="sub">'+swaps.length+'件</span></div>'+
   '<div class="card">'+swapHtml+
     '<div style="height:10px"></div>'+
@@ -1152,6 +1342,13 @@ function viewParent(){
       '</div></div>';
   }).join('');
 
+  var weekMenus=weeklyVideoMenus();
+  var wrNow=currentWeekRange();
+  var weekVideoList=weekMenus.map(function(m){
+    return '<div class="editRow">'+
+      '<div class="er-main">'+esc(m.title)+'<small>'+mmss(m.dur)+' ・ '+m.coins+'コイン'+(Number(m.start)>0?(' ・ 前置き'+mmss(m.start)+'をとばす'):'')+'</small></div>'+
+    '</div>';
+  }).join('');
   var menuEdit=state.menus.map(function(m){
     return '<div class="editBlock">'+
       '<input class="txt" data-menu-title="'+m.id+'" value="'+esc(m.title)+'" maxlength="40">'+
@@ -1165,10 +1362,16 @@ function viewParent(){
     '</div>';
   }).join('');
 
+  var weekNow=weeklyRewards();
+  var weekSet={}; weekNow.forEach(function(r){ weekSet[r.id]=1; });
   var rewardEdit=state.rewards.map(function(r){
     var shown=(r.img && !/^data:/.test(r.img))? r.img : '';
     rwShownImg[r.id]=shown;
-    return '<div class="editBlock">'+
+    var badge = weekSet[r.id]
+      ? '<span class="pill ok">今週表示中</span>'
+      : (isPermanentReward(r)? '<span class="pill">常設</span>' : '<span class="pill">今週は非表示</span>');
+    return '<div class="editBlock" data-reward-edit="'+esc(r.id)+'">'+
+      '<div class="tiny" style="display:flex;gap:6px;align-items:center;margin-bottom:4px">'+badge+'<span class="muted">'+esc(r.cat)+'</span></div>'+
       '<div class="eb2">'+
         '<input class="txt" data-reward-maker="'+r.id+'" value="'+esc(r.maker)+'" placeholder="メーカー" maxlength="20">'+
         '<input class="txt" data-reward-name="'+r.id+'" value="'+esc(r.name)+'" placeholder="商品名" maxlength="40">'+
@@ -1216,6 +1419,9 @@ function viewParent(){
   '<div class="card">'+swHtml+recentHtml+'</div>'+
 
   '<details class="sec" data-sec="menus"><summary>🎬 練習メニューの編集</summary><div class="secBody">'+
+    '<div class="hint" style="margin-bottom:6px">📅 今週の練習動画（'+wrNow.start+'〜'+wrNow.end+'）は自動で選ばれるので、ここには出ません。毎週月曜に入れ替わります。</div>'+
+    (weekVideoList||'<div class="empty">今週の動画はありません。</div>')+
+    '<div class="hint" style="margin:10px 0 6px">⏱ いつでも使えるメニュー（常設）。名前・長さ・コインを変えられます。</div>'+
     menuEdit+
     '<div style="height:10px"></div>'+
     '<form id="fMenuAdd">'+
@@ -1231,7 +1437,7 @@ function viewParent(){
   '</div></details>'+
 
   '<details class="sec" data-sec="rewards"><summary>🎁 ご褒美の編集（写真・メーカー・商品名・単価）</summary><div class="secBody">'+
-    '<div class="hint" style="margin-bottom:8px">単価は今日の実売価格に更新できます。1コイン＝1円。<br>「📷 写真を選ぶ」で商品の写真（スクショでもOK）を入れると、子どものご褒美画面にそのまま出ます。写真は自動で軽くして保存されます。</div>'+
+    '<div class="hint" style="margin-bottom:8px">単価は今日の実売価格に更新できます。1コイン＝1円。<br>「今週表示中」の'+weekNow.length+'点は、今週子ども画面のご褒美ショップに出ている商品です（毎週月曜に入れ替わる）。「常設」はお小遣い・自由枠・親が追加したアイテムで、いつでも表示されます。<br>「📷 写真を選ぶ」で商品の写真（スクショでもOK）を入れると、子どものご褒美画面にそのまま出ます。写真は自動で軽くして保存されます。</div>'+
     rewardEdit+
     '<div style="height:10px"></div>'+
     '<form id="fRewardAdd">'+
@@ -1316,7 +1522,6 @@ function pinView(){
     '<div class="pinDots">'+dots+'</div>'+
     '<div class="keypad">'+keys+'</div>'+
     '<div class="lockMsg" id="lockMsg">'+(locked? ('<span id="lockLeft">'+Math.ceil((st.lockUntil-Date.now())/1000)+'</span>秒待ってね') : (st.fails?('パスコードがちがうよ（'+st.fails+'/3）'):''))+'</div>'+
-    '<div class="hint" style="margin-top:10px">初期パスコードは 1234 です（親モードで変更できます）</div>'+
   '</div>';
 }
 
@@ -1466,12 +1671,13 @@ function setupSubmit(){
 
 /* ------------------------------- practice session ------------------------------- */
 function openMenu(menuId){
-  var m=state.menus.filter(function(x){return x.id===menuId;})[0];
+  var m=findMenu(menuId);
   if(!m) return;
   var d=dayInfo(pd().requests, todayStr());
   if(m.coins>d.remaining){ toast('今日はのこり'+d.remaining+'コインだよ'); return; }
 
   session={ menu:m, dur:Number(m.dur)||60, elapsed:0, mode: (m.type==='video'?'idle':'timer'), running:false,
+            start:Math.max(0, Number(m.start)||0),
             base:0, t0:0, player:null, ytTimer:null, iv:null, done:false, ytSince:0 };
   session.iv=setInterval(tickSession, 500);
 
@@ -1484,6 +1690,7 @@ function openMenu(menuId){
       '<div class="muted small" id="sheetMeta">'+mmss(m.dur)+' ・ '+m.coins+'コイン ・ '+esc(m.tag||'')+'</div></div>'+
       '<button class="x" data-act="sheet-close">✕</button></div>'+
     playerArea+
+    (Number(m.start)>0? '<div class="hint" id="startHint" style="margin-top:8px">前置きをとばして、本題の '+mmss(m.start)+' から再生します（練習は'+mmss(m.dur)+'）</div>':'')+
     '<div class="timerCard">'+
       '<div class="tl">練習した時間</div>'+
       '<div class="big"><span id="tElapsed">0:00</span> <small id="tTotal">/ '+mmss(m.dur)+'</small></div>'+
@@ -1496,7 +1703,7 @@ function openMenu(menuId){
         '<div style="height:8px"></div><button class="btn ghost hide" data-act="timer-pause">いったん停止</button>')+
     '<div style="height:10px"></div>'+
     '<button class="btn primary" data-act="practice-submit" id="btnSubmit" disabled>やった！承認申請</button>'+
-    '<div class="hint" id="lockHint" style="margin-top:8px;text-align:center">動画の長さ（'+mmss(m.dur)+'）以上になると押せるよ。</div>'
+    '<div class="hint" id="lockHint" style="margin-top:8px;text-align:center">本題の長さ（'+mmss(m.dur)+'）以上になると押せるよ。</div>'
   );
   updateTimerUI();
 }
@@ -1547,7 +1754,7 @@ function startYoutube(){
     var st=session; if(!st) return;
     st.player=new window.YT.Player('ytTarget',{
       width:'100%', height:'100%', videoId:st.menu.vid,
-      playerVars:{ rel:0, modestbranding:1, playsinline:1, controls:1 },
+      playerVars:{ rel:0, modestbranding:1, playsinline:1, controls:1, start:Number(st.start)||0 },
       events:{
         onReady:function(ev){
           try{ ev.target.playVideo(); }catch(e){}
@@ -1575,7 +1782,10 @@ function startYoutube(){
 function applyRealDuration(sec, sess){
   var s=sess||session;
   if(!s || s!==session) return false;
-  var d=Math.round(Number(sec));
+  /* 前置きカットと本題の終わりを手で決めている動画は、勝手に補正しない */
+  if(s.menu && s.menu.exact) return false;
+  var start=Math.max(0, Number(s.menu && s.menu.start) || 0);
+  var d=Math.round(Number(sec))-start;
   if(!isFinite(d) || d<1) return false;
   var prev=Number(s.dur)||0;
   if(d===prev) return false;
@@ -1586,6 +1796,10 @@ function applyRealDuration(sec, sess){
     s.menu.dur=d;
     var live=state.menus.filter(function(x){ return x.id===s.menu.id; })[0];
     if(live) live.dur=d;
+    else {
+      var pv=VIDEO_POOL.filter(function(v){ return v.vid===s.menu.vid; })[0];
+      if(pv) pv.dur=d;
+    }
   }
   save();
   var meta=$('#sheetMeta');
@@ -2047,7 +2261,7 @@ function rewardAdd(f){
   if(!(price>=1)){ toast('価格を入れてね'); return; }
   var urlEl=$('#rwAddImg');
   var img=((urlEl&&urlEl.value||'').trim()) || rewardDraft.img || '';
-  state.rewards.push({id:'rw'+Date.now(), cat:cat, maker:maker, name:name, price:price, img:img});
+  state.rewards.push({id:'rw'+Date.now(), cat:cat, maker:maker, name:name, price:price, img:img, custom:true});
   rewardDraft.img='';
   save(); ui.openSec['rewards']=true; renderView(); toast('ご褒美を追加しました');
 }
@@ -2273,6 +2487,21 @@ if(/[#?&]test/.test(location.hash+location.search)) window.MBC={
   setToday:function(d){ DATE_OVERRIDE=d; renderAll(); },
   ui:function(){ return ui; },
   go:function(v){ switchTab(v); },
+  weekIndex:weekIndex,
+  weekRange:weekRange,
+  currentWeekIndex:currentWeekIndex,
+  currentWeekRange:currentWeekRange,
+  weeklySelection:weeklySelection,
+  weeklyVideoMenus:weeklyVideoMenus,
+  practiceMenus:practiceMenus,
+  findMenu:findMenu,
+  weeklyRewards:weeklyRewards,
+  permanentRewards:permanentRewards,
+  visibleRewards:visibleRewards,
+  isPermanentReward:isPermanentReward,
+  weeklyRewardPool:weeklyRewardPool,
+  videoPool:function(){ return VIDEO_POOL.slice(); },
+  menuRow:menuRow,
   rewardArt:rewardArt,
   rewardSearchUrl:rewardSearchUrl,
   rewardQuery:rewardQuery,
